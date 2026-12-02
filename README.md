@@ -5,7 +5,7 @@ Twee losse webpagina's (geen server of build nodig) over platbodems in Noordwest
 | Pagina | Inhoud |
 |---|---|
 | [`schepen.html`](schepen.html) | **Scheepsvondsten op schaal.** 53 vondsten op schaal 1:100 met zij-, boven- en spantaanzicht, geschatte maten, datering, kimconstructie, meest waarschijnlijke voortstuwing (met vondsten van masten, peddels en riemen) en bronvermelding per schip. Plus een stamboom van de kimontwikkeling. |
-| [`kano.html`](kano.html) | **Platbodemkano ontwerper.** Schuiven voor lengte, breedte, holte, kimhoek, heves en lijnvoering. Live lijnenplan, hydrostatica, vaareigenschappen, vergelijking met een Wenonah Spirit II en een plaatuitslag voor watervast multiplex. |
+| [`kano.html`](kano.html) | **Platbodem ontwerper.** Twee standen: *Kano* (3,5–6 m) en *Schip* (5–16 m), elk met eigen schuifbereiken. Schuiven voor lengte, breedte, holte, kimhoek, heves en lijnvoering. Live lijnenplan, hydrostatica, vaareigenschappen, in de kanostand een vergelijking met een Wenonah Spirit II, en een uitslag van vlak en zijden. Materiaal: multiplex (watervast of okoumé) of eiken planken, in gangbare handelsdiktes. |
 | [`index.html`](index.html) | Startpagina. |
 
 Openen: dubbelklik het bestand, of zet GitHub Pages aan (Settings → Pages → branch `main`, map `/`).
@@ -49,6 +49,15 @@ Dat is de voorwaarde dat de raakvlakken langs de lijn samenvallen (zie McNeel, *
 - Rompsnelheid ≈ 0,4·√(g·LWL).
 
 **Plaatgebruik.** Het aantal platen houdt rekening met schuine lassen van 1:8.
+
+**Eiken planken.** Gewicht met ±700 kg/m³ (luchtdroog). Diktes 27, 32, 40, 52, 65 en 80 mm. De uitslag is die van de hele huid; de verdeling in planken en gangen maak je zelf. Buigen van het vlak in de heve, uitgedrukt in straal/dikte:
+- ≥ 30 × de dikte: koud te buigen. Vuistregel: zonder stomen 20–30 × de dikte, omdat de buitenvezels maar 2–3 % rekken (G. Wengert, *The Wood Doctor's Rx*, via WOODWEB, "Rx For Bending Wood");
+- 20–30 × de dikte: koud riskant, stomen. Boven ongeveer 20 × de dikte is ook gestoomd geen einddruk nodig (FDMC, "Bending basics");
+- < 20 × de dikte: stomen met trekband en eindblokken.
+
+Voor multiplex dikker dan 12 mm geeft de STRUCTAply-tabel geen waarde; de tool meldt dat in plaats van een getal te verzinnen.
+
+**Schaal.** In de scheepsstand worden de maattabellen per 50 cm gegeven en is het aantal regellijnen evenredig met de lengte.
 
 ## Bronnen
 
