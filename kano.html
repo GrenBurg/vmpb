@@ -17,6 +17,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0}
 h1{font-size:clamp(28px,4vw,42px);text-wrap:balance}
@@ -77,6 +78,7 @@ textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,monospace;backgr
 <div class="grp"><b>Soort romp</b><div class="seg" id="modes"><button data-m="kano">Kano (3,5–6 m)</button><button data-m="schip">Schip (5–16 m)</button></div></div>
 <div class="grp"><b>Voorinstelling</b><div class="seg" id="presets"></div></div>
 <div id="sliders"></div>
+<div class="grp"><b>Kimhoek over de lengte</b><div class="seg" id="kimC"><button data-v="1">constant</button><button data-v="0">steiler naar de uiteinden</button></div><p class="note" style="margin:2px 0 0">Constant past bij een kimplank met een vast gehakt randprofiel en geeft minder gebogen zijplanken.</p></div>
 <div class="grp"><b>Materiaal</b>
 <label class="sl" style="display:block"><span style="font-size:14px">Hout</span>
 <select id="wood"><option value="wv">multiplex, watervast verlijmd (±600 kg/m³)</option><option value="ok">multiplex, okoumé BS1088 (±520 kg/m³)</option><option value="eik">eiken planken, luchtdroog (±700 kg/m³)</option></select></label>
@@ -117,20 +119,20 @@ textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,monospace;backgr
 <script>
 {
 const D2R=Math.PI/180;
-const DEF={mode:"kano",L:4.8,W:.75,H:.38,kim:115,zV:.10,zA:.08,lan:.5,hvL:1.2,haL:1.0,vW:.22,aW:.22,load:210,zg:.42,tB:9,tS:6,fr:.5,wood:"wv",grain:"L"};
+const DEF={mode:"kano",kimC:1,L:4.8,W:.75,H:.38,kim:115,zV:.10,zA:.08,lan:.5,hvL:1.2,haL:1.0,vW:.22,aW:.22,load:210,zg:.42,tB:9,tS:6,fr:.5,wood:"wv",grain:"L"};
 const DEFS={...DEF,mode:"schip",L:16,W:1.1,H:.6,kim:135,zV:.30,zA:.30,lan:1,hvL:3.5,haL:3.5,vW:.25,aW:.25,load:1500,zg:.6,tB:40,tS:32,fr:.8,wood:"eik",grain:"L"};
 const PRES={kano:{"Voorstel 4,8 m":{...DEF},"Utrecht 6-vorm":{...DEF,L:5.3,W:.72,H:.36,kim:135,lan:1,zV:.08,zA:.08,hvL:1.3,haL:1.3,vW:.18,aW:.18},"Toerkano-maat":{...DEF,L:5.18,W:.66,H:.356,kim:108,lan:.85,zV:.20,zA:.13,hvL:1.6,haL:1.5,vW:.12,aW:.12}},
- schip:{"Utrecht 6-maat (16 m)":{...DEFS},"Werkaak 10 m":{...DEFS,L:10,W:1.4,H:.7,kim:120,lan:.6,zV:.25,zA:.20,hvL:2.4,haL:2.0,vW:.45,aW:.45,load:1200,tB:40,tS:32,fr:.7}}};
+ schip:{"Utrecht 6-maat (16 m)":{...DEFS},"Werkaak 10 m":{...DEFS,L:10,W:1.4,H:.7,kim:120,lan:.2,zV:.25,zA:.20,hvL:2.4,haL:2.0,vW:.9,aW:.9,load:1200,tB:40,tS:32,fr:.7}}};
 // dikten: gangbare handelsmaten
 const TH={ply:[4,6,9,12,15,18,24],eik:[27,32,40,52,65,80]};
 const SLK=[
 ["Hoofdmaten"],["L","Lengte over alles",3.5,6.0,.05,"m"],["W","Breedte vlak midscheeps",.5,1.0,.01,"m"],["H","Holte midscheeps",.25,.55,.005,"m"],
-["Kim en zijden"],["kim","Kimhoek (90° = loodrecht)",95,150,1,"°"],["zV","Zeeg voor",0,.35,.005,"m"],["zA","Zeeg achter",0,.35,.005,"m"],["lan","Vorm vlak: vol ↔ lancet",0,1,.05,""],
+["Kim en zijden"],["kim","Kimhoek midscheeps (90° = loodrecht)",95,150,1,"°"],["zV","Zeeg voor",0,.35,.005,"m"],["zA","Zeeg achter",0,.35,.005,"m"],["lan","Vorm vlak: vol ↔ lancet",0,1,.05,""],
 ["Heve (het vlak loopt op tot het gangboord)"],["hvL","Heve voor, lengte",.5,2.2,.05,"m"],["haL","Heve achter, lengte",.5,2.2,.05,"m"],["vW","Breedte vlak aan het einde, voor",.05,.45,.01,"m"],["aW","Breedte vlak aan het einde, achter",.05,.45,.01,"m"],
 ["Belasting en bouw"],["load","Bemanning en bagage",60,320,5,"kg"],["zg","Zwaartepunt bemanning boven vlak",.2,.7,.01,"m"],["fr","Afstand kromhouten",.3,.8,.05,"m"]];
 const SLS=[
 ["Hoofdmaten"],["L","Lengte over alles",5,16,.1,"m"],["W","Breedte vlak midscheeps",.6,3.5,.02,"m"],["H","Holte midscheeps",.35,1.6,.01,"m"],
-["Kim en zijden"],["kim","Kimhoek (90° = loodrecht)",95,150,1,"°"],["zV","Zeeg voor",0,1.2,.01,"m"],["zA","Zeeg achter",0,1.2,.01,"m"],["lan","Vorm vlak: vol ↔ lancet",0,1,.05,""],
+["Kim en zijden"],["kim","Kimhoek midscheeps (90° = loodrecht)",95,150,1,"°"],["zV","Zeeg voor",0,1.2,.01,"m"],["zA","Zeeg achter",0,1.2,.01,"m"],["lan","Vorm vlak: vol ↔ lancet",0,1,.05,""],
 ["Heve (het vlak loopt op tot het gangboord)"],["hvL","Heve voor, lengte",.8,6,.05,"m"],["haL","Heve achter, lengte",.8,6,.05,"m"],["vW","Breedte vlak aan het einde, voor",.1,1.5,.01,"m"],["aW","Breedte vlak aan het einde, achter",.1,1.5,.01,"m"],
 ["Belasting en bouw"],["load","Bemanning en lading",100,10000,50,"kg"],["zg","Zwaartepunt bemanning en lading boven vlak",.2,1.5,.01,"m"],["fr","Afstand kromhouten",.4,1.5,.05,"m"]];
 let SL=SLK;
@@ -152,14 +154,15 @@ function build(){SL=P.mode=="schip"?SLS:SLK;let h="";for(const sl of SL){if(sl.l
  document.getElementById("refGrp").hidden=P.mode!="kano";clampP();syncUI();}
 function syncUI(){for(const sl of SL){if(sl.length==1)continue;const k=sl[0];const r=document.getElementById("r_"+k);r.value=P[k];document.getElementById("o_"+k).textContent=fmt(P[k],sl[5])+(sl[5]&&sl[5]!="°"?" "+sl[5]:sl[5]);}
  const L=isPly()?TH.ply:TH.eik;for(const id of["tB","tS"]){const e=document.getElementById(id);e.innerHTML=L.map(v=>`<option value="${v}">${v} mm</option>`).join("");e.value=P[id];}
- document.getElementById("wood").value=P.wood;document.getElementById("grain").value=P.grain;document.getElementById("grainBox").hidden=!isPly();}
+ document.querySelectorAll("#kimC button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v==(P.kimC?1:0)));document.getElementById("wood").value=P.wood;document.getElementById("grain").value=P.grain;document.getElementById("grainBox").hidden=!isPly();}
 box.addEventListener("input",e=>{const k=e.target.id.slice(2);if(!(k in P))return;P[k]=+e.target.value;syncUI();schedule();});
 document.getElementById("grain").addEventListener("change",e=>{P.grain=e.target.value;schedule();});
 document.getElementById("wood").addEventListener("change",e=>{const was=isPly();P.wood=e.target.value;if(was!=isPly()){if(isPly()){P.tB=P.mode=="schip"?18:9;P.tS=P.mode=="schip"?12:6;}else{P.tB=40;P.tS=32;}}clampP();syncUI();schedule();});
 for(const id of["tB","tS"])document.getElementById(id).addEventListener("change",e=>{P[id]=+e.target.value;schedule();});
 document.getElementById("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.m==P.mode)return;P={...Object.values(PRES[b.dataset.m])[0]};build();schedule();});
-pr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const keep=P.mode=="kano"?{load:P.load,zg:P.zg,wood:P.wood,grain:P.grain,tB:P.tB,tS:P.tS}:{};P={...PRE()[b.dataset.p],...keep};clampP();syncUI();schedule();});
+pr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const keep=P.mode=="kano"?{load:P.load,zg:P.zg,wood:P.wood,grain:P.grain,tB:P.tB,tS:P.tS}:{};P={...PRE()[b.dataset.p],...keep,kimC:P.kimC};clampP();syncUI();schedule();});
 const PRE=()=>PRES[P.mode];
+document.getElementById("kimC").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;P.kimC=+b.dataset.v;syncUI();schedule();});
 document.getElementById("reset").onclick=()=>{P={...Object.values(PRES[P.mode])[0]};build();schedule();};
 const showRef=document.getElementById("showRef");showRef.onchange=()=>schedule();
 const refOn=()=>P.mode=="kano"&&showRef.checked;
@@ -182,7 +185,7 @@ function geom(P){
  const shape=x=>{const u=Math.max(-1,Math.min(1,2*(x-xa)/(xb-xa)-1));const e=u<0?eA:eV;return e+(1-e)*Math.pow(Math.max(0,1-Math.pow(Math.abs(u),p)),q);};
  const hb=x=>P.W/2*shape(x);
  const C=t=>{const x=xa+t*(xb-xa);return[x,hb(x),rock(x)];};
- const Dp=s=>{const x=s*P.L,cx=xa+s*(xb-xa);return[x,hb(cx)+Math.max(0,S(x)-rock(cx))*tp*shape(cx),S(x)];};
+ const Dp=s=>{const x=s*P.L,cx=xa+s*(xb-xa);return[x,hb(cx)+Math.max(0,S(x)-rock(cx))*tp*(P.kimC?1:shape(cx)),S(x)];};
  return{P,S,rock,xa,xb,hb,C,Dp,tp,eV,eA,Rmin:Math.min(Rv,Ra)};
 }
 const deriv=(f,t)=>{const e=1e-4,a=f(Math.max(0,t-e)),b=f(Math.min(1,t+e));return sub(b,a);};
@@ -290,7 +293,7 @@ function run(){
 const SV=(el,W,H,inner)=>{el.setAttribute("viewBox",`0 0 ${W} ${H}`);el.setAttribute("height",H);el.innerHTML=inner;};
 const pl=(pts,a)=>`<polyline points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" ${a}/>`;
 const ink='stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"',oakS='stroke="#b08a4f" stroke-width="2.6" stroke-linejoin="round"',sea='stroke="var(--sea)" stroke-width="1.6"',refS='stroke="var(--ref)" stroke-width="1.6" stroke-dasharray="6 4"',thin='stroke="var(--rule)" stroke-width="1"';
-function draw(){const{G,R,T,F}=last;const P_=P;const ref=refOn();document.getElementById("legRef").hidden=!ref;
+function draw(){const{G,R,T,F}=last;const P_=P;const ref=refOn();document.getElementById("legRef").style.display=ref?"":"none";
  const el=document.getElementById("vSide");const Wpx=el.clientWidth||900;const span=Math.max(P_.L,ref?REF.L:0)+.3;const k=(Wpx-40)/span;const ox=20+(span-.3-P_.L)/2*k;
  const zmax=Math.max(G.S(0),G.S(P_.L),ref?REF.Hb:0)+.08;const Hs=Math.max(150,zmax*k+60);const base=Hs-24;
  const X=x=>ox+x*k,Z=z=>base-z*k;const rx=u=>ox+P_.L/2*k+u*REF.L/2*k;

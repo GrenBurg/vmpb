@@ -22,6 +22,8 @@ Openen: dubbelklik het bestand, of zet GitHub Pages aan (Settings → Pages → 
 
 **Romp.** Een plat vlak met een kimkromme `C(t)` en een rechte, naar buiten hellende zijplank tot de boord `D(s)`. Voor en achter loopt de heve als cirkelboog op tot het boord. Er zijn geen stevens: vroegmiddeleeuwse aken eindigen in een heve.
 
+**Kimhoek.** Standaard is de kimhoek over de hele lengte constant. Dat past bij een kimplank met een vast gehakt randprofiel; de zijde wordt dan een zuivere kegel, zonder wringing en met minder boog in de uitslag. Als alternatief kan de zijde naar de uiteinden steiler worden. De bronnen (Vleuten 2, Van der Tuuk 2011, Vlierman 1996) geven geen hoeken op meerdere plekken in de lengte; de keuze is dus een interpretatie.
+
 **Kloppende uitslag.** De zijplank is een ontwikkelbaar oppervlak. Voor elk punt op de kim wordt de exacte lineaal (ruling) gezocht met de voorwaarde
 
 ```
