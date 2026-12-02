@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platbodemkano ontwerper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* VOICE werk: een ontwerptafel voor een scheepsbouwer, precies en rustig
+   IDEA een lijnenplan op tekenpapier zoals op een mallenvloer, dat meebeweegt met de schuifregelaars
+   PICTURE zijaanzicht, bovenaanzicht en spantenraam op één schaal, met de toerkano als rode stippellijn erover
+   COLOUR wit papier, zwarte inkt, eiken vlak, pruisisch blauw voor water, karmijn voor de referentie
+   TYPE Literata voor titels en getallen, Source Sans 3 voor tekst
+   LAYOUT laptop: regelaars links (sticky), tekeningen en uitkomsten rechts; telefoon: tekeningen boven, regelaars eronder */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131210);--ink:light-dark(#1b1a17,#ece6da);--mute:light-dark(#5d5850,#a9a196);--rule:light-dark(#ddd7cc,#3a362f);--panel:light-dark(#f6f2ea,#1c1a17);--oak:light-dark(#e6cc9f,#6b5230);--oak2:light-dark(#f4e7cf,#40331f);--sea:light-dark(#0b4f8a,#6aa8e6);--ref:light-dark(#b3261e,#ef6b5f);--ok:light-dark(#2c6e63,#6cc2b2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(28px,4vw,42px);text-wrap:balance}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:17px;margin:14px 0 4px}
+.top{padding:22px max(3vw,16px) 10px;border-bottom:1.5px solid var(--ink)}
+.top p{margin:8px 0 0;max-width:80ch;color:var(--mute)}
+.app{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:22px;padding:18px max(3vw,16px) 40px;max-width:1500px;margin:0 auto}
+.ctl{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:6px 6px 20px 0}
+.grp{border-top:1px solid var(--rule);padding:10px 0 4px}
+.grp>b{display:block;font-family:Literata,Georgia,serif;font-size:15px;margin-bottom:4px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;margin:4px 0}
+.sl label{font-size:14px}
+.sl output{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;font-weight:600}
+.sl input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.seg button,.btn{font:inherit;font-size:14px;border:1.3px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:18px;padding:6px 12px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover,.seg button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+select{font:inherit;font-size:16px;padding:5px 8px;border:1.3px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:38px;width:100%}
+label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.fig{position:relative;border:1px solid var(--rule);border-radius:8px;background:var(--bg);margin-bottom:10px}
+.fig svg{display:block;width:100%}
+.fig .lab{position:absolute;left:10px;top:6px;font-size:13px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border-radius:8px;padding:8px 10px}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.kpi b{font-family:Literata,Georgia,serif;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi i{font-style:normal;font-size:13px;color:var(--mute);display:block}
+.warn{color:var(--ref)}
+.good{color:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;width:100%}
+th,td{padding:4px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute);max-width:85ch;margin:6px 0}
+.dev{margin-top:20px;border-top:1.5px solid var(--ink);padding-top:14px}
+.devgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.devgrid .fig{margin:0}
+.copyrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin:2px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.ctl{position:static;max-height:none;order:2}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Platbodemkano naar de bouwwijze van de Utrecht 6</h1>
+<p>Verschuif de regelaars: het lijnenplan, de waterlijn, de stabiliteit en de uitslag van de multiplex panelen rekenen direct mee. De rode stippellijn is een Wenonah Spirit II, een grote toerkano voor twee personen, benaderd uit de opgegeven hoofdmaten.</p>
+</header>
+<div class="app">
+<aside class="ctl" aria-label="Ontwerpregelaars">
+<div class="grp"><b>Voorinstelling</b><div class="seg" id="presets"></div></div>
+<div id="sliders"></div>
+<div class="grp"><b>Platen</b>
+<label class="sl" style="display:block"><span style="font-size:14px">Soort multiplex</span>
+<select id="wood"><option value="wv">watervast verlijmd (±600 kg/m³)</option><option value="ok">okoumé BS1088 (±520 kg/m³)</option></select></label>
+<label class="sl" style="display:block"><span style="font-size:14px">Nerf buitenlaag van het vlak</span>
+<select id="grain"><option value="L">in de lengte van de kano (gewone plaat)</option><option value="D">dwars op de kano (buigt makkelijker)</option></select></label>
+</div>
+<div class="grp"><label class="ck"><input type="checkbox" id="showRef" checked> toerkano als referentie tonen</label></div>
+<div class="grp"><button class="btn" id="reset">Terug naar voorstel 4,8 m</button></div>
+</aside>
+<main>
+<div class="kpis" id="kpis"></div>
+<div class="legend"><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="2"/></svg>gangboord</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#b08a4f" stroke-width="3"/></svg>kim en vlak</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#0b4f8a" stroke-width="2"/></svg>waterlijn bij belasting</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 3"/></svg>Wenonah Spirit II</span></div>
+<div class="fig"><span class="lab">Zijaanzicht, boeg rechts</span><svg id="vSide"></svg></div>
+<div class="fig"><span class="lab">Bovenaanzicht met spanten (kromhouten)</span><svg id="vPlan"></svg></div>
+<div class="two">
+<div class="fig"><span class="lab">Spantenraam: links achterschip, rechts voorschip</span><svg id="vBody"></svg></div>
+<div><h3>Vaareigenschappen</h3><p class="note">Bij gelijke waterverplaatsing (boot plus belasting). De Spirit II is benaderd uit de hoofdmaten: indicatief.</p><div class="scroll"><table id="vaar"></table></div><p class="note" id="vaarNote"></p><h3>Vergelijking met de toerkano</h3><div class="scroll"><table id="cmp"></table></div><p class="note" id="stabNote"></p></div>
+</div>
+<section class="dev">
+<h2>Uitslag van de panelen</h2>
+<p class="note" id="devNote"></p>
+<div class="devgrid">
+<div class="fig"><span class="lab">Vlak (bodem), 9 mm</span><svg id="dBot"></svg></div>
+<div class="fig"><span class="lab">Zijplank (2×, gespiegeld), 6 mm</span><svg id="dSide"></svg></div>
+</div>
+<div class="copyrow"><button class="btn" id="cpDxf">Kopieer DXF (mm)</button><button class="btn" id="cpCsv">Kopieer maattabellen (CSV)</button><span class="note" id="cpMsg" role="status"></span></div>
+<details id="fallback"><summary class="note">Kopiëren lukt niet? Selecteer de tekst hier</summary><textarea id="fbText" readonly></textarea></details>
+<div class="two">
+<div><h3>Zijplank: maten per 25 cm</h3><p class="note">Langs een rechte basislijn door de twee uiteinden van de kimrand. Maten loodrecht op de basislijn, in mm. Positief is richting het gangboord.</p><div class="scroll"><table id="tSide"></table></div></div>
+<div><h3>Vlak: maten per 25 cm</h3><p class="note">Langs de hartlijn van het uitgeslagen vlak (de heve is uitgestrekt). Halve breedte in mm, aan beide kanten gelijk.</p><div class="scroll"><table id="tBot"></table></div><h3>Buigen van het vlak</h3><p class="note" id="bendNote"></p></div>
+</div>
+<p class="note">Methode: de uiteinden zijn geen stevens maar hevens: het vlak loopt zelf op tot het gangboord, zoals bij de Vleuten 2. De zijplank wordt opgebouwd uit exacte regellijnen tussen kim en gangboord. Voor elk punt op de kim wordt het punt op het gangboord gezocht waarbij de raaklijnen aan beide randen en de regellijn in één vlak liggen; dan buigt het multiplex daar zonder wringing. De smalle stroken tussen opeenvolgende regellijnen worden als driehoeken plat gelegd met behoud van alle lengtes. Het vlak buigt alleen in de lengte (de heve) en wordt exact uitgerold. Waar geen exacte regellijn bestaat, meestal vlak bij een steven, valt de tool terug op een gewone verbinding en meldt hij de grootste wringing. Maak voor het zagen altijd eerst een mal en pas die op de mallen.</p>
+</section>
+</main>
+</div>
+<script>
+{
+const D2R=Math.PI/180;
+const DEF={L:4.8,W:.75,H:.38,kim:115,zV:.10,zA:.08,lan:.5,hvL:1.2,haL:1.0,vW:.22,aW:.22,load:210,zg:.42,tB:9,tS:6,fr:.5,wood:"wv",grain:"L"};
+const PRE={"Voorstel 4,8 m":{...DEF},"Utrecht 6-vorm":{...DEF,L:5.3,W:.72,H:.36,kim:135,lan:1,zV:.08,zA:.08,hvL:1.3,haL:1.3,vW:.18,aW:.18},"Toerkano-maat":{...DEF,L:5.18,W:.66,H:.356,kim:108,lan:.85,zV:.20,zA:.13,hvL:1.6,haL:1.5,vW:.12,aW:.12}};
+const SL=[
+["Hoofdmaten"],["L","Lengte over alles",3.5,6.0,.05,"m"],["W","Breedte vlak midscheeps",.5,1.0,.01,"m"],["H","Holte midscheeps",.25,.55,.005,"m"],
+["Kim en zijden"],["kim","Kimhoek (90° = loodrecht)",95,150,1,"°"],["zV","Zeeg voor",0,.35,.005,"m"],["zA","Zeeg achter",0,.35,.005,"m"],["lan","Vorm vlak: vol ↔ lancet",0,1,.05,""],
+["Heve (het vlak loopt op tot het gangboord)"],["hvL","Heve voor, lengte",.5,2.2,.05,"m"],["haL","Heve achter, lengte",.5,2.2,.05,"m"],["vW","Breedte vlak aan het einde, voor",.05,.45,.01,"m"],["aW","Breedte vlak aan het einde, achter",.05,.45,.01,"m"],
+["Belasting en bouw"],["load","Bemanning en bagage",60,320,5,"kg"],["zg","Zwaartepunt bemanning boven vlak",.2,.7,.01,"m"],["tB","Dikte vlak",6,12,1,"mm"],["tS","Dikte zijplanken",4,9,1,"mm"],["fr","Afstand kromhouten",.3,.8,.05,"m"]];
+let P={...DEF};
+try{const s=localStorage.getItem("kano-ontwerp");if(s)P={...DEF,...JSON.parse(s)};}catch(e){}
+const fmt=(v,u)=>u=="m"?v.toFixed(v<1?3:2).replace(".",","):u=="°"?Math.round(v):u=="kg"||u=="mm"?Math.round(v):(+v).toFixed(2).replace(".",",");
+const nl=(v,d=0)=>v.toLocaleString("nl-NL",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+// ---------- UI ----------
+const box=document.getElementById("sliders");
+let h="";for(const s of SL){if(s.length==1){h+=`${h?"</div>":""}<div class="grp"><b>${s[0]}</b>`;continue;}
+ const[k,lab,mi,ma,st,u]=s;h+=`<div class="sl"><label for="r_${k}">${lab}</label><output id="o_${k}"></output><input type="range" id="r_${k}" min="${mi}" max="${ma}" step="${st}"></div>`;}
+box.innerHTML=h+"</div>";
+const pr=document.getElementById("presets");pr.innerHTML=Object.keys(PRE).map(n=>`<button data-p="${n}">${n}</button>`).join("");
+function syncUI(){for(const s of SL){if(s.length==1)continue;const k=s[0];const r=document.getElementById("r_"+k);r.value=P[k];document.getElementById("o_"+k).textContent=fmt(P[k],s[5])+(s[5]&&s[5]!="°"?" "+s[5]:s[5]);}
+ document.getElementById("wood").value=P.wood;document.getElementById("grain").value=P.grain;}
+box.addEventListener("input",e=>{const k=e.target.id.slice(2);if(!(k in P))return;P[k]=+e.target.value;syncUI();schedule();});
+document.getElementById("grain").addEventListener("change",e=>{P.grain=e.target.value;schedule();});
+document.getElementById("wood").addEventListener("change",e=>{P.wood=e.target.value;schedule();});
+pr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;P={...PRE[b.dataset.p],load:P.load,zg:P.zg,wood:P.wood,grain:P.grain};syncUI();schedule();});
+document.getElementById("reset").onclick=()=>{P={...DEF};syncUI();schedule();};
+const showRef=document.getElementById("showRef");showRef.onchange=()=>schedule();
+let raf=0;function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;run();});try{localStorage.setItem("kano-ontwerp",JSON.stringify(P));}catch(e){}}
+
+// ---------- vectoren ----------
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(a[0],a[1],a[2]);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+
+// ---------- geometrie ----------
+function geom(P){
+ const tp=Math.tan((P.kim-90)*D2R);
+ const S=x=>{const u=(x-P.L/2)/(P.L/2);return P.H+(u>0?P.zV:P.zA)*u*u;};
+ const xa=0,xb=P.L;
+ const arc=(d,len,h)=>{if(h<=0||d<=0)return 0;const R=(len*len+h*h)/(2*h);return R-Math.sqrt(Math.max(0,R*R-d*d));};
+ const rock=x=>{let z=0;const hv=S(P.L),ha=S(0);if(x>P.L-P.hvL)z=arc(x-(P.L-P.hvL),P.hvL,hv);if(x<P.haL)z=Math.max(z,arc(P.haL-x,P.haL,ha));return z;};
+ const Rv=(P.hvL*P.hvL+S(P.L)**2)/(2*S(P.L)),Ra=(P.haL*P.haL+S(0)**2)/(2*S(0));
+ const eV=Math.min(1,P.vW/P.W),eA=Math.min(1,P.aW/P.W);
+ const p=8-6*P.lan,q=.5+.25*P.lan;
+ const shape=x=>{const u=Math.max(-1,Math.min(1,2*(x-xa)/(xb-xa)-1));const e=u<0?eA:eV;return e+(1-e)*Math.pow(Math.max(0,1-Math.pow(Math.abs(u),p)),q);};
+ const hb=x=>P.W/2*shape(x);
+ const C=t=>{const x=xa+t*(xb-xa);return[x,hb(x),rock(x)];};
+ const Dp=s=>{const x=s*P.L,cx=xa+s*(xb-xa);return[x,hb(cx)+Math.max(0,S(x)-rock(cx))*tp*shape(cx),S(x)];};
+ return{P,S,rock,xa,xb,hb,C,Dp,tp,eV,eA,Rmin:Math.min(Rv,Ra)};
+}
+const deriv=(f,t)=>{const e=1e-4,a=f(Math.max(0,t-e)),b=f(Math.min(1,t+e));return sub(b,a);};
+
+// exacte regellijnen: (D(s)-C(t))·(C'(t)×D'(s)) = 0
+function rulings(G,N=90){
+ const res=[];let prev=0;let exact=0;
+ for(let i=0;i<=N;i++){const t=i/N;const c=G.C(t),dc=deriv(G.C,t);let best=null;
+  if(i>0&&i<N){let s0=0,g0=null;const K=360;
+   for(let k=0;k<=K;k++){const s=k/K,d=G.Dp(s),g=dot(sub(d,c),cross(dc,deriv(G.Dp,s)));
+    if(g0!==null&&g0*g<=0&&g0!==g){const sr=s0+(s-s0)*g0/(g0-g);const L=len(sub(G.Dp(sr),c));if(sr>=prev-1e-9&&(best===null||Math.abs(sr-t)<Math.abs(best-t)))best=sr;}
+    s0=s;g0=g;}}
+  let ok=best!==null;let s=ok?best:(i==0?0:i==N?1:t);if(s<prev){s=prev;ok=false;}prev=s;if(ok)exact++;
+  res.push({t,s,ok,A:c,B:G.Dp(s)});}
+ return{R:res,exact,N:N-1};
+}
+// zijpaneel plat leggen door triangulatie
+function place(a,b,da,db,ref){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);const x=(da*da-db*db+d*d)/(2*d);const hh=Math.sqrt(Math.max(0,da*da-x*x));const ex=dx/d,ey=dy/d;
+ const p1=[a[0]+ex*x-ey*hh,a[1]+ey*x+ex*hh],p2=[a[0]+ex*x+ey*hh,a[1]+ey*x-ex*hh];
+ const side=p=>Math.sign(dx*(p[1]-a[1])-dy*(p[0]-a[0]));return side(p1)!=side(ref)?p1:p2;}
+function flatten(R0,G){let i0=0,i1=R0.length-1;while(i0<i1&&len(sub(R0[i0].B,R0[i0].A))<1e-4)i0++;while(i1>i0&&len(sub(R0[i1].B,R0[i1].A))<1e-4)i1--;const R=R0.slice(i0,i1+1);const tip0=i0>0?R0[0].A:null,tip1=i1<R0.length-1?R0[R0.length-1].A:null;
+ const A=[[0,0]],B=[[0,len(sub(R[0].B,R[0].A))]];let a3=R[0].A,b3=R[0].B,a2=A[0],b2=B[0],prev=[-1,B[0][1]/2];let maxTw=0;
+ for(let i=0;i<R.length-1;i++){const r0=R[i],r1=R[i+1];
+  if(r0.ok&&r1.ok){const n1=cross(sub(r0.B,r0.A),sub(r1.A,r0.A));maxTw=Math.max(maxTw,Math.abs(dot(sub(r1.B,r0.A),n1))/(len(n1)||1)*1000);}
+  const nC=Math.max(1,Math.ceil((r1.t-r0.t)/.004)),nS=Math.max(1,Math.ceil((r1.s-r0.s)/.004));let kc=0,ks=0;
+  while(kc<nC||ks<nS){const advC=ks>=nS||(kc<nC&&(kc+1)/nC<=(ks+1)/nS);
+   if(advC){kc++;const p3=kc==nC?r1.A:G.C(r0.t+(r1.t-r0.t)*kc/nC);const p2=place(a2,b2,len(sub(p3,a3)),len(sub(p3,b3)),prev);prev=a2;a3=p3;a2=p2;A.push(p2);}
+   else{ks++;const p3=ks==nS?r1.B:G.Dp(r0.s+(r1.s-r0.s)*ks/nS);const p2=place(a2,b2,len(sub(p3,a3)),len(sub(p3,b3)),prev);prev=b2;b3=p3;b2=p2;B.push(p2);}}}
+
+ if(tip0){const t=place(A[0],B[0],len(sub(tip0,R[0].A)),len(sub(tip0,R[0].B)),[1,B[0][1]/2]);A.unshift(t);B.unshift(t);}
+ if(tip1){const t=place(a2,b2,len(sub(tip1,a3)),len(sub(tip1,b3)),prev);A.push(t);B.push(t);}
+ let e0=0,e1=0;const fo=R.findIndex((r,i)=>i>0&&r.ok);let lo=-1;R.forEach((r,i)=>{if(r.ok)lo=i;});
+ if(fo>0)e0=(R[fo].t)*(G.xb-G.xa);if(lo>0)e1=(1-R[lo].t)*(G.xb-G.xa);
+ return{A,B,maxTw,e0,e1};}
+// doorsnede van het zijvlak (driehoeken) met vlak x=X
+function section(R,X){const pts=[];const tri=(p,q,r)=>{const e=[[p,q],[q,r],[r,p]];for(const[a,b]of e){if((a[0]-X)*(b[0]-X)<0||a[0]==X){const t=(X-a[0])/((b[0]-a[0])||1e-12);pts.push([a[1]+t*(b[1]-a[1]),a[2]+t*(b[2]-a[2])]);}}};
+ for(let i=0;i<R.length-1;i++){tri(R[i].A,R[i].B,R[i+1].A);tri(R[i+1].A,R[i].B,R[i+1].B);}
+ pts.sort((a,b)=>a[1]-b[1]);const out=[];for(const p of pts)if(!out.length||Math.hypot(p[0]-out[out.length-1][0],p[1]-out[out.length-1][1])>1e-4)out.push(p);return out;}
+function clipArea(poly,T){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];const ia=a[1]<=T,ib=b[1]<=T;if(ia)out.push(a);if(ia!=ib){const t=(T-a[1])/(b[1]-a[1]);out.push([a[0]+t*(b[0]-a[0]),T]);}}
+ let A=0,cz=0;for(let i=0;i<out.length;i++){const a=out[i],b=out[(i+1)%out.length];const c=a[0]*b[1]-b[0]*a[1];A+=c;cz+=(a[1]+b[1])*c;}A/=2;return{A:Math.abs(A),z:A?cz/(6*A):0};}
+
+// ---------- referentie: Wenonah Spirit II (benaderd) ----------
+const REF={L:5.18,Bg:.889,Bmax:.914,Bwl:.902,Hc:.356,Hb:.559,Hs:.483,rock:.038};
+const refHalf=u=>REF.Bmax/2*Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.2)),.75);
+const refSheer=u=>REF.Hc+(u>0?REF.Hb-REF.Hc:REF.Hs-REF.Hc)*Math.pow(Math.abs(u),4);
+const refKeel=u=>{const a=Math.abs(u);if(a<.86)return REF.rock*Math.pow(a/.86,2);const t=(a-.86)/.14;return REF.rock+(refSheer(u)-REF.rock)*(1-Math.sqrt(Math.max(0,1-t*t)));};
+
+// ---------- vaareigenschappen ----------
+function vaar(V,L,B,T,Awp,Am,S){return{V,L,B,T,S,Cb:L&&B&&T?V/(L*B*T):0,Cp:Am&&L?V/(Am*L):0,Cwp:L&&B?Awp/(L*B):0,LB:B?L/B:0,vh:.4*Math.sqrt(9.81*L)*3.6};}
+// Spirit II benaderd: doorsnede als ondiepe boog, grootste breedte ±20 cm boven de kiel
+function refHydro(mass){const N=160,us=[],d=.20,n=2.5;for(let i=0;i<=N;i++)us.push(-.985+1.97*i/N);
+ const yAt=(u,h)=>{const b=refHalf(u)*REF.Bwl/REF.Bmax;const hh=Math.min(Math.max(h,0),d);return b*Math.pow(1-Math.pow(1-hh/d,n),1/n);};
+ const sec=(u,T)=>{const z0=refKeel(u);const D=T-z0;if(D<=0)return{A:0,g:0,y:0};let A=0,g=0,yp=0;const M=40;for(let j=1;j<=M;j++){const h0=D*(j-1)/M,h1=D*j/M;const y0=yAt(u,h0),y1=yAt(u,h1);A+=(y0+y1)/2*(h1-h0);g+=Math.hypot(y1-y0,h1-h0);yp=y1;}return{A:2*A,g:2*g+0,y:yp};};
+ const dx=REF.L/2*1.97/N;
+ const calc=T=>{let V=0,Awp=0,Am=0,S=0,xs=[],bw=0;for(const u of us){const c=sec(u,T);V+=c.A*dx;Awp+=2*c.y*dx;Am=Math.max(Am,c.A);S+=c.g*dx;if(c.y>0){xs.push(u);bw=Math.max(bw,2*c.y);}}return{V,Awp,Am,S,L:xs.length?(xs[xs.length-1]-xs[0])*REF.L/2:0,B:bw};};
+ let lo=0,hi=.4;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(calc(m).V*1000<mass)lo=m;else hi=m;}const T=(lo+hi)/2,c=calc(T);
+ return vaar(c.V,c.L,c.B,T,c.Awp,c.Am,c.S);}
+// ---------- hoofdberekening ----------
+let last=null;
+function run(){
+ const G=geom(P);const RU=rulings(G);const R=RU.R;const F=flatten(R,G);
+ // hydrostatica
+ const M=120;const secs=[];
+ for(let k=0;k<=M;k++){const x=G.xa+(G.xb-G.xa)*k/M;const sp=section(R,x);const r=G.rock(x),hb=G.hb(x);
+  const side=[[hb,r],...sp.filter(p=>p[1]>r+1e-4)];secs.push({x,r,hb,side});}
+ // gewicht
+ const rho=P.wood=="ok"?520:600;
+ const Lb=(()=>{let s=0;for(let k=1;k<=200;k++){const x0=G.xa+(G.xb-G.xa)*(k-1)/200,x1=G.xa+(G.xb-G.xa)*k/200;s+=Math.hypot(x1-x0,G.rock(x1)-G.rock(x0));}return s;})();
+ let Abot=0;for(let k=1;k<=200;k++){const x0=G.xa+(G.xb-G.xa)*(k-1)/200,x1=G.xa+(G.xb-G.xa)*k/200;Abot+=Math.hypot(x1-x0,G.rock(x1)-G.rock(x0))*(G.hb(x0)+G.hb(x1));}
+ let Aside=0;{const pg=[...F.A,...F.B.slice().reverse()];for(let i=0;i<pg.length;i++){const a=pg[i],b=pg[(i+1)%pg.length];Aside+=a[0]*b[1]-b[0]*a[1];}Aside=Math.abs(Aside)/2;}
+ const Atr=0;
+ let chineL=0;for(let i=0;i<R.length-1;i++)chineL+=len(sub(R[i+1].A,R[i].A));
+ let sheerL=0;for(let i=0;i<R.length-1;i++)sheerL+=len(sub(R[i+1].B,R[i].B));
+ const nFr=Math.max(0,Math.round((G.xb-G.xa)/P.fr)-1);
+ const mPanels=(Abot*P.tB+2*Aside*P.tS)/1000*rho;
+ const mChine=2*chineL*(.08*P.tB/1000*rho+2*.009*.025*600);
+ const mFrames=nFr*(P.W+2*P.H)*.045*.022*650;
+ const mGun=2*sheerL*2*.02*.03*600;
+ const mFinish=(Abot+2*Aside+Atr)*2*.25;
+ const mBoat=mPanels+mChine+mFrames+mGun+mFinish+3;
+ const mTot=mBoat+P.load;
+ // diepgang
+ const hydro=T=>{let V=0,Mz=0,I=0,xs=[],bw=0,Awp=0,Am=0;for(let k=0;k<secs.length;k++){const s=secs[k];const poly=[[0,s.r],...s.side,[0,s.side[s.side.length-1][1]]];const c=clipArea(poly,T);const w=(k==0||k==secs.length-1?.5:1)*(G.xb-G.xa)/M;V+=2*c.A*w;Mz+=2*c.A*c.z*w;Am=Math.max(Am,2*c.A);
+   let y=0;if(T>s.r){y=s.side[s.side.length-1][0];for(let j=0;j<s.side.length-1;j++){const a=s.side[j],b=s.side[j+1];if(T>=a[1]&&T<=b[1]){y=a[0]+(b[0]-a[0])*(T-a[1])/((b[1]-a[1])||1);break;}}xs.push(s.x);}
+   I+=2/3*y*y*y*w;Awp+=2*y*w;bw=Math.max(bw,2*y);}
+  return{V,KB:V?Mz/V:0,I,LWL:xs.length?xs[xs.length-1]-xs[0]:0,BWL:bw,Awp,Am};};
+ let lo=0,hi=P.H+.3;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(hydro(m).V*1000<mTot)lo=m;else hi=m;}
+ const T=(lo+hi)/2,HY=hydro(T);
+ // nat oppervlak: zijvlak (driehoeken onder de waterlijn) + vlak (cilinder)
+ const triBelow=(p,q,r)=>{const P3=[p,q,r],out=[];for(let i=0;i<3;i++){const a=P3[i],b=P3[(i+1)%3];const ia=a[2]<=T,ib=b[2]<=T;if(ia)out.push(a);if(ia!=ib){const t=(T-a[2])/(b[2]-a[2]);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),T]);}}let A=0;for(let i=1;i<out.length-1;i++)A+=len(cross(sub(out[i],out[0]),sub(out[i+1],out[0])))/2;return A;};
+ let Sside=0;for(let i=0;i<R.length-1;i++){Sside+=triBelow(R[i].A,R[i].B,R[i+1].A)+triBelow(R[i+1].A,R[i].B,R[i+1].B);}
+ let Sbot=0;for(let k=1;k<=400;k++){const x0=G.xa+(G.xb-G.xa)*(k-1)/400,x1=G.xa+(G.xb-G.xa)*k/400,xm=(x0+x1)/2;if(G.rock(xm)<T)Sbot+=2*G.hb(xm)*Math.hypot(x1-x0,G.rock(x1)-G.rock(x0));}
+ const VP=vaar(HY.V,HY.LWL,HY.BWL,T,HY.Awp,HY.Am,2*Sside+Sbot);
+ const REFV=refHydro(mTot);const BM=HY.V?HY.I/HY.V:0;const KG=(mBoat*.4*P.H+P.load*P.zg)/mTot;const GM=HY.KB+BM-KG;
+ // platen
+ const sheetL=2.5,sheetW=1.22;let wSide=0;
+ {const a0=F.A[0],a1=F.A[F.A.length-1];const ex=(a1[0]-a0[0]),ey=(a1[1]-a0[1]),d=Math.hypot(ex,ey);const ux=ex/d,uy=ey/d;let mn=1e9,mx=-1e9,minX=1e9,maxX=-1e9;for(const p of[...F.A,...F.B]){const yy=-(p[0]-a0[0])*uy+(p[1]-a0[1])*ux;const xx=(p[0]-a0[0])*ux+(p[1]-a0[1])*uy;mn=Math.min(mn,yy);mx=Math.max(mx,yy);minX=Math.min(minX,xx);maxX=Math.max(maxX,xx);}wSide=mx-mn;F.len=maxX-minX;}
+ const nSh=(len,t)=>{let n=1;while(n*sheetL-(n-1)*.008*t<len)n++;return n;};const nBotL=nSh(Lb,P.tB),nSideL=nSh(F.len,P.tS);const nBot=nBotL*(P.W<=sheetW?1:2);const nSide=nSideL*(2*wSide<=sheetW?1:2);
+ const tab=P.grain=="L"?[[4.5,1.1],[7,1.8],[9,2.3],[12,3.6]]:[[4.5,.6],[7,1.0],[9,1.3],[12,2.4]];let Rlim=tab[0][1];for(let i=0;i<tab.length-1;i++){const a=tab[i],b=tab[i+1];if(P.tB>=a[0]&&P.tB<=b[0])Rlim=a[1]+(b[1]-a[1])*(P.tB-a[0])/(b[0]-a[0]);}if(P.tB>12)Rlim=tab[3][1];if(P.tB<4.5)Rlim=tab[0][1];
+ last={G,R,RU,F,secs,T,HY,BM,KG,GM,VP,REFV,mBoat,mTot,Lb,Abot,Aside,nBot,nSide,nBotL,nSideL,wSide,nFr,chineL,Rlim};
+ draw();}
+
+// ---------- tekenen ----------
+const SV=(el,W,H,inner)=>{el.setAttribute("viewBox",`0 0 ${W} ${H}`);el.setAttribute("height",H);el.innerHTML=inner;};
+const pl=(pts,a)=>`<polyline points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" ${a}/>`;
+const ink='stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"',oakS='stroke="#b08a4f" stroke-width="2.6" stroke-linejoin="round"',sea='stroke="var(--sea)" stroke-width="1.6"',refS='stroke="var(--ref)" stroke-width="1.6" stroke-dasharray="6 4"',thin='stroke="var(--rule)" stroke-width="1"';
+function draw(){const{G,R,T,F}=last;const P_=P;const ref=showRef.checked;
+ const el=document.getElementById("vSide");const Wpx=el.clientWidth||900;const span=Math.max(P_.L,ref?REF.L:0)+.3;const k=(Wpx-40)/span;const ox=20+(span-.3-P_.L)/2*k;
+ const zmax=Math.max(G.S(0),G.S(P_.L),ref?REF.Hb:0)+.08;const Hs=Math.max(150,zmax*k+60);const base=Hs-24;
+ const X=x=>ox+x*k,Z=z=>base-z*k;const rx=u=>ox+P_.L/2*k+u*REF.L/2*k;
+ let s=`<line x1="${X(0)-10}" y1="${Z(0)}" x2="${X(P_.L)+10}" y2="${Z(0)}" ${thin}/>`;
+ for(let i=1;i<10;i++){const x=i*P_.L/10;s+=`<line x1="${X(x)}" y1="${Z(Math.max(0,G.rock(Math.min(Math.max(x,G.xa),G.xb))))}" x2="${X(x)}" y2="${Z(G.S(x))}" ${thin}/>`;}
+ const sheer=[];for(let i=0;i<=80;i++){const x=i/80*P_.L;sheer.push([X(x),Z(G.S(x))]);}
+ const bot=[];for(let i=0;i<=80;i++){const x=G.xa+i/80*(G.xb-G.xa);bot.push([X(x),Z(G.rock(x))]);}
+ s+=pl(bot,oakS)+pl(sheer,ink);
+ // waterlijn
+ let wl0=null,wl1=null;for(let i=0;i<=200;i++){const x=G.xa+i/200*(G.xb-G.xa);if(G.rock(x)<T){if(wl0===null)wl0=x;wl1=x;}}
+ if(wl0!==null)s+=`<line x1="${X(wl0)}" y1="${Z(T)}" x2="${X(wl1)}" y2="${Z(T)}" ${sea}/><text x="${X(wl1)+6}" y="${Z(T)+4}" font-size="13" fill="var(--sea)">WL ${nl(T*100,1)} cm</text>`;
+ if(ref){const ks=[],ss=[];for(let i=0;i<=100;i++){const u=-1+2*i/100;ks.push([rx(u),Z(refKeel(u))]);ss.push([rx(u),Z(refSheer(u))]);}s+=pl(ks,refS)+pl(ss,refS);}
+ s+=scaleBar(20,Hs-8,k);
+ SV(el,Wpx,Hs,s);
+ // bovenaanzicht
+ const ep=document.getElementById("vPlan");const bmax=Math.max(...R.map(r=>r.B[1]),ref?REF.Bmax/2:0);const Hp=2*bmax*k+56;const yc=Hp/2+8;const Y=y=>yc-y*k;
+ let p=`<line x1="${X(0)-10}" y1="${yc}" x2="${X(P_.L)+10}" y2="${yc}" stroke="var(--mute)" stroke-width=".8" stroke-dasharray="8 3 2 3"/>`;
+ for(let i=1;i<10;i++){const x=i*P_.L/10;p+=`<line x1="${X(x)}" y1="${Y(bmax)}" x2="${X(x)}" y2="${Y(-bmax)}" ${thin}/>`;}
+ const ch=[],chm=[],sh=[],shm=[];for(let i=0;i<=120;i++){const x=G.xa+i/120*(G.xb-G.xa);ch.push([X(x),Y(G.hb(x))]);chm.push([X(x),Y(-G.hb(x))]);}
+ for(const r of R){sh.push([X(r.B[0]),Y(r.B[1])]);shm.push([X(r.B[0]),Y(-r.B[1])]);}
+ p+=`<polygon points="${[...ch,...chm.slice().reverse()].map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="var(--oak2)" stroke="none"/>`;
+ // kromhouten
+ const mid=(G.xa+G.xb)/2;const fx=[];for(let x=mid;x<G.xb-P_.fr*.6;x+=P_.fr)fx.push(x);for(let x=mid-P_.fr;x>G.xa+P_.fr*.6;x-=P_.fr)fx.push(x);
+ fx.sort((a,b)=>a-b).forEach((x,i)=>{const hbx=G.hb(x);const side=i%2?1:-1;p+=`<line x1="${X(x)}" y1="${Y(-hbx)}" x2="${X(x)}" y2="${Y(hbx)}" stroke="#b08a4f" stroke-width="3" stroke-opacity=".55"/><line x1="${X(x)}" y1="${Y(side*hbx)}" x2="${X(x)}" y2="${Y(side*(hbx+.12))}" stroke="#b08a4f" stroke-width="3" stroke-opacity=".55"/>`;});
+ p+=pl(ch,oakS)+pl(chm,oakS)+pl(sh,ink)+pl(shm,ink);
+ p+=pl([[X(G.xb),Y(G.hb(G.xb))],[X(G.xb),Y(-G.hb(G.xb))]],oakS)+pl([[X(G.xa),Y(G.hb(G.xa))],[X(G.xa),Y(-G.hb(G.xa))]],oakS);
+ if(ref){const a=[],b=[];for(let i=0;i<=100;i++){const u=-1+2*i/100;a.push([rx(u),Y(refHalf(u)*REF.Bg/REF.Bmax)]);b.push([rx(u),Y(-refHalf(u)*REF.Bg/REF.Bmax)]);}p+=pl(a,refS)+pl(b,refS);}
+ SV(ep,Wpx,Hp,p);
+ // spantenraam
+ const eb=document.getElementById("vBody");const Wb=eb.clientWidth||420;const bb=Math.max(bmax,ref?REF.Bmax/2:0)+.05;const zt=Math.max(G.S(0),G.S(P_.L),ref?REF.Hb:0)+.04;const kb=Math.min((Wb-30)/(2*bb),300/zt);const Hb=zt*kb+40;const cx=Wb/2,b0=Hb-22;
+ const BX=y=>cx+y*kb,BZ=z=>b0-z*kb;
+ let b=`<line x1="${cx}" y1="${BZ(-.02)}" x2="${cx}" y2="${BZ(zt)}" stroke="var(--mute)" stroke-width=".8" stroke-dasharray="8 3 2 3"/><line x1="${BX(-bb)}" y1="${BZ(0)}" x2="${BX(bb)}" y2="${BZ(0)}" ${thin}/>`;
+ b+=`<line x1="${BX(-bb)}" y1="${BZ(T)}" x2="${BX(bb)}" y2="${BZ(T)}" ${sea}/>`;
+ for(let i=1;i<10;i++){const x=i*P_.L/10;if(x<=G.xa||x>=G.xb)continue;const sp=section(R,x);const sg=x>P_.L/2?1:-1;const r=G.rock(x),hbx=G.hb(x);const pts=[[BX(0),BZ(r)],[BX(sg*hbx),BZ(r)],...sp.filter(q=>q[1]>r).map(q=>[BX(sg*q[0]),BZ(q[1])])];b+=pl(pts,i==5?'stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"':ink);
+  if(ref){const u=(x-P_.L/2)/(REF.L/2);if(Math.abs(u)<.97){const hr=refHalf(u)*REF.Bg/REF.Bmax,kz=refKeel(u),sz=refSheer(u);const q=[];for(let j=0;j<=20;j++){const th=j/20*Math.PI/2;q.push([BX(sg*hr*Math.pow(Math.sin(th),.6)*(REF.Bmax/REF.Bg>1?1:1)),BZ(kz+(sz-kz)*(1-Math.cos(th)))]);}b+=pl(q,refS);}}}
+ b+=`<text x="${BX(-bb)+2}" y="${BZ(T)-4}" font-size="13" fill="var(--sea)">waterlijn</text>`;
+ SV(eb,Wb,Hb,b);
+ kpis();devs();}
+function scaleBar(x,y,k){let s="";for(let i=0;i<5;i++)s+=`<rect x="${x+i*.5*k}" y="${y-3}" width="${.5*k}" height="4" fill="${i%2?"var(--bg)":"var(--ink)"}" stroke="var(--ink)" stroke-width=".6"/>`;return s+`<text x="${x+2.5*k+6}" y="${y+2}" font-size="13" fill="var(--mute)">2,5 m</text>`;}
+
+function kpis(){const L=last;const fb=P.H-L.T;const gmc=L.GM*100;
+ const st=L.GM<.05?`<span class="warn">wankel</span>`:L.GM<.15?"redelijk":`<span class="good">stabiel</span>`;
+ const k=[["Diepgang midscheeps",nl(L.T*100,1)+" cm",`waterverplaatsing ${nl(L.HY.V*1000,0)} l`],["Vrijboord midscheeps",nl(fb*100,1)+" cm",fb<.15?`<span class="warn">krap voor open water</span>`:"ruim voor beken en sloten"],["Metacentrische hoogte GM",nl(gmc,0)+" cm",st+` (KB ${nl(L.HY.KB*100,0)}, BM ${nl(L.BM*100,0)}, KG ${nl(L.KG*100,0)} cm)`],["Waterlijn",nl(L.HY.LWL,2)+" × "+nl(L.HY.BWL,2)+" m","lengte × breedte"],["Kleinste buigstraal vlak",nl(L.G.Rmin,2)+" m",L.G.Rmin<L.Rlim?`<span class="warn">krapper dan ±${nl(L.Rlim,1)} m droog voor ${P.tB} mm; langere heve, nat buigen of dunner</span>`:`<span class="good">ruimer dan ±${nl(L.Rlim,1)} m, droog te buigen</span>`],["Gewicht boot (schatting)",nl(L.mBoat,0)+" kg",`${L.nFr} kromhouten, ${P.wood=="ok"?"okoumé":"watervast"}`],["Platen 2500 × 1220",`${L.nBot + L.nSide} platen`,`${L.nBot} × ${P.tB} mm en ${L.nSide} × ${P.tS} mm; ${L.nBotL-1} ${L.nBotL-1==1?"las":"lassen"} in het vlak, ${L.nSideL-1} per zijplank (schuine las 1:8)`]];
+ document.getElementById("kpis").innerHTML=k.map(a=>`<div class="kpi"><small>${a[0]}</small><b>${a[1]}</b><i>${a[2]}</i></div>`).join("");
+ const G=L.G;const bow=G.S(P.L)-G.rock(G.xb),stern=G.S(0)-G.rock(G.xa);const maxB=2*Math.max(...L.R.map(r=>r.B[1]));
+ const rows=[["Lengte over alles",P.L,REF.L,"m"],["Grootste breedte (gangboord)",maxB,REF.Bg,"m"],["Breedte op de waterlijn",L.HY.BWL,REF.Bwl,"m"],["Holte midscheeps",P.H,REF.Hc,"m"],["Hoogte boeg",G.S(P.L),REF.Hb,"m"],["Hoogte achtersteven",G.S(0),REF.Hs,"m"],["Rocker / heve-hoogte voor",G.S(P.L),REF.rock,"m"]];
+ document.getElementById("cmp").innerHTML=`<tr><th></th><th>Deze kano</th><th>Spirit II</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${nl(r[1],2)} m</td><td>${nl(r[2],2)} m</td></tr>`).join("");
+ {const a=L.VP,b=L.REFV;const rows=[["Waterlijn, lengte",nl(a.L,2)+" m",nl(b.L,2)+" m"],["Waterlijn, breedte",nl(a.B,2)+" m",nl(b.B,2)+" m"],["Lengte/breedte waterlijn",nl(a.LB,1),nl(b.LB,1)],["Diepgang",nl(a.T*100,1)+" cm",nl(b.T*100,1)+" cm"],["Nat oppervlak",nl(a.S,2)+" m²",nl(b.S,2)+" m²"],["Blokcoëfficiënt Cb",nl(a.Cb,2),nl(b.Cb,2)],["Prismatische coëfficiënt Cp",nl(a.Cp,2),nl(b.Cp,2)],["Waterlijncoëfficiënt Cwp",nl(a.Cwp,2),nl(b.Cwp,2)],["Rompsnelheid (Fn 0,4)",nl(a.vh,1)+" km/u",nl(b.vh,1)+" km/u"]];
+  document.getElementById("vaar").innerHTML=`<tr><th></th><th>Deze kano</th><th>Spirit II</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+  const dS=(a.S/b.S-1)*100;
+  document.getElementById("vaarNote").textContent=`Bij peddelsnelheid komt de weerstand vooral van wrijving, en die schaalt met het natte oppervlak: ${Math.abs(dS)<3?"vrijwel gelijk aan":nl(Math.abs(dS),0)+"% "+(dS>0?"meer dan":"minder dan")} de Spirit II. ${a.Cp>b.Cp+.1?`Cp en Cwp liggen veel hoger dan bij de toerkano: omdat het hele vlak in de heve oploopt, eindigt de waterlijn stomp, zoals bij een aak of punter. Bij rustig peddelen merk je dat weinig, maar richting de rompsnelheid kost het merkbaar meer golfweerstand. Een smaller eind van het vlak, meer lancetvorm en een langere heve maken de uiteinden fijner.`:`De uiteinden zijn ongeveer even fijn als bij de toerkano.`} Een kortere waterlijn verlaagt de rompsnelheid; een hogere lengte-breedteverhouding houdt doorgaans beter koers.`;}
+ document.getElementById("stabNote").textContent=`De waterlijnbreedte bepaalt vooral de aanvangsstabiliteit. Een plat vlak geeft bij gelijke breedte meer stabiliteit dan de ondiepe boog van de toerkano, maar minder vergevingsgezinde secundaire stabiliteit bij scheef hangen. GM is berekend met de bemanning ${nl(P.zg*100,0)} cm boven het vlak; dat is een schatting voor zitten op lage banken.`;}
+
+// ---------- uitslag ----------
+let DXF="",CSV="";
+function devs(){const L=last,G=L.G,F=L.F,R=L.R;
+ // zijpaneel naar basislijn
+ const a0=F.A[0],a1=F.A[F.A.length-1];const d=Math.hypot(a1[0]-a0[0],a1[1]-a0[1]);const ux=(a1[0]-a0[0])/d,uy=(a1[1]-a0[1])/d;
+ const tr=p=>[(p[0]-a0[0])*ux+(p[1]-a0[1])*uy,-(p[0]-a0[0])*uy+(p[1]-a0[1])*ux];
+ let A=F.A.map(tr),B=F.B.map(tr);if(B.reduce((s,p)=>s+p[1],0)<0){A=A.map(p=>[p[0],-p[1]]);B=B.map(p=>[p[0],-p[1]]);}
+ const minX=Math.min(...A.map(p=>p[0]),...B.map(p=>p[0]));A=A.map(p=>[p[0]-minX,p[1]]);B=B.map(p=>[p[0]-minX,p[1]]);
+ const out=[...A,...B.slice().reverse()];
+ // vlak
+ const N=160;const cl=[];let s=0;for(let i=0;i<=N;i++){const x=G.xa+(G.xb-G.xa)*i/N;if(i){const x0=G.xa+(G.xb-G.xa)*(i-1)/N;s+=Math.hypot(x-x0,G.rock(x)-G.rock(x0));}cl.push([s,G.hb(x),x]);}
+ const botOut=[...cl.map(c=>[c[0],c[1]]),...cl.slice().reverse().map(c=>[c[0],-c[1]])];
+ // tekeningen
+ const drawPanel=(id,polys,W0,H0,extra="",y0)=>{const el=document.getElementById(id);const Wpx=el.clientWidth||460;const k=(Wpx-30)/W0;const Hpx=H0*k+46;const ox=15;const oy=Hpx-22-(y0||0)*k;
+  let g="";for(let x=0;x<=W0+1e-6;x+=.25)g+=`<line x1="${ox+x*k}" y1="${18}" x2="${ox+x*k}" y2="${Hpx-18}" stroke="var(--rule)" stroke-width="${Math.abs(x/.5-Math.round(x/.5))<.01?.8:.4}"/>`;
+  let s=g+polys.map(pg=>`<polygon points="${pg.map(p=>(ox+p[0]*k).toFixed(1)+","+(oy-p[1]*k).toFixed(1)).join(" ")}" fill="var(--oak2)" stroke="var(--ink)" stroke-width="1.4"/>`).join("")+extra(k,ox,oy);
+  SV(el,Wpx,Hpx,s);};
+ const sw=Math.max(...out.map(p=>p[0])),sMin=Math.min(...out.map(p=>p[1])),sMax=Math.max(...out.map(p=>p[1]));
+ drawPanel("dSide",[out],sw,sMax-sMin,(k,ox,oy)=>`<line x1="${ox}" y1="${oy}" x2="${ox+sw*k}" y2="${oy}" stroke="var(--sea)" stroke-dasharray="6 3"/><text x="${ox+4}" y="${oy+16}" font-size="13" fill="var(--sea)">basislijn</text>`,-sMin);
+ drawPanel("dBot",[botOut],s,2*Math.max(...cl.map(c=>c[1])),(k,ox,oy)=>`<line x1="${ox}" y1="${oy}" x2="${ox+s*k}" y2="${oy}" stroke="var(--sea)" stroke-dasharray="6 3"/>`,Math.max(...cl.map(c=>c[1])));
+
+ // tabellen
+ const interp=(pts,X)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];if((X-a[0])*(X-b[0])<=0&&a[0]!=b[0])return a[1]+(b[1]-a[1])*(X-a[0])/(b[0]-a[0]);}return null;};
+ const mm=v=>v===null?"–":Math.round(v*1000);
+ let ts="<tr><th>langs basislijn (mm)</th><th>kimrand</th><th>gangboordrand</th></tr>",csv="Zijplank;afstand_mm;kimrand_mm;gangboord_mm\n";
+ for(let x=0;x<=sw+1e-6;x+=.25){const c=interp(A,x),g=interp(B,x);ts+=`<tr><td>${Math.round(x*1000)}</td><td>${mm(c)}</td><td>${mm(g)}</td></tr>`;csv+=`;${Math.round(x*1000)};${mm(c)};${mm(g)}\n`;}
+ ts+=`<tr><td>uiteinde (${Math.round(sw*1000)})</td><td>${mm(interp(A,sw-1e-6))}</td><td>${mm(interp(B,sw-1e-6))}</td></tr>`;
+ document.getElementById("tSide").innerHTML=ts;
+ let tb="<tr><th>langs hartlijn (mm)</th><th>halve breedte</th></tr>";csv+="\nVlak;afstand_mm;halve_breedte_mm\n";const hl=cl.map(c=>[c[0],c[1]]);
+ for(let x=0;x<=s+1e-6;x+=.25){const v=interp(hl,x);tb+=`<tr><td>${Math.round(x*1000)}</td><td>${mm(v)}</td></tr>`;csv+=`;${Math.round(x*1000)};${mm(v)}\n`;}
+ tb+=`<tr><td>uiteinde (${Math.round(s*1000)})</td><td>${mm(cl[cl.length-1][1])}</td></tr>`;document.getElementById("tBot").innerHTML=tb;
+ CSV=csv;
+ document.getElementById("bendNote").textContent=`De heve is een cirkelboog die over ${nl(P.hvL,2)} m (voor) en ${nl(P.haL,2)} m (achter) oploopt tot de hoogte van het gangboord. De kleinste straal is ${nl(G.Rmin,2)} m. Als richtwaarde voor constructiemultiplex van ${P.tB} mm geldt droog ongeveer ${nl(L.Rlim,1)} m ${P.grain=="L"?"bij buigen in de richting van de buitennerf":"bij buigen dwars op de buitennerf"} (tabel STRUCTAply); okoumé buigt iets makkelijker, nat of warm kan aanzienlijk krapper. Een tweede laag op de heve, zoals de opgelegde planken bij Vleuten 2, kun je pas na het buigen aanbrengen.`;
+ const ex=L.RU.exact,tot=L.RU.N;document.getElementById("devNote").innerHTML=`Zijplank: ${ex} van de ${tot} regellijnen exact ontwikkelbaar; grootste afwijking uit het vlak tussen twee regellijnen ${nl(L.F.maxTw,2)} mm. ${L.F.maxTw>1?'<span class="warn">Daar zal het multiplex tegenstribbelen: minder zeeg of een vlakkere heve helpt.</span>':'<span class="good">Dat buigt multiplex van '+P.tS+' mm zonder problemen.</span>'} Bij de punten loopt geen exacte regellijn helemaal door (achter ${nl(L.F.e0*100,0)} cm, voor ${nl(L.F.e1*100,0)} cm langs de kim); daar is de plank als een kegel uitgeslagen, wat multiplex ook kan. Vlak ${nl(L.Lb,2)} m lang (uitgerold), zijplank ${nl(L.F.len,2)} × ${nl(L.wSide,2)} m. Twee platen van 2,5 m met een schuine las halen ${nl(5-.008*P.tB,2)} m (vlak) en ${nl(5-.008*P.tS,2)} m (zijplank).`;
+ // DXF (R12, mm)
+ const poly=(layer,pts,dx,dy)=>`0\nPOLYLINE\n8\n${layer}\n66\n1\n70\n1\n`+pts.map(p=>`0\nVERTEX\n8\n${layer}\n10\n${(p[0]*1000+dx).toFixed(1)}\n20\n${(p[1]*1000+dy).toFixed(1)}\n`).join("")+`0\nSEQEND\n`;
+ let dx="0\nSECTION\n2\nENTITIES\n";const hb=Math.max(...cl.map(c=>c[1]));
+ dx+=poly("VLAK",botOut,0,hb*1000);dx+=poly("ZIJPLANK",out,0,2*hb*1000+200-sMin*1000);
+ DXF=dx+"0\nENDSEC\n0\nEOF\n";}
+async function copy(txt,what){const msg=document.getElementById("cpMsg");try{await navigator.clipboard.writeText(txt);msg.textContent=what+" gekopieerd.";}catch(e){const fb=document.getElementById("fallback");fb.open=true;const ta=document.getElementById("fbText");ta.value=txt;ta.focus();ta.select();msg.textContent="Klembord geweigerd: selecteer de tekst hieronder.";}}
+document.getElementById("cpDxf").onclick=()=>copy(DXF,"DXF");
+document.getElementById("cpCsv").onclick=()=>copy(CSV,"Maattabellen");
+const ro=new ResizeObserver(()=>{if(last)draw();});ro.observe(document.getElementById("vSide"));
+syncUI();run();
+}
+</script>
+</body>
+</html>

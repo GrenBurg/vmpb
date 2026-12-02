@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheepsvondsten op schaal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* VOICE work: een archeologisch catalogusblad, rustig en precies
+   IDEA een vondstenplaat zoals in een RCE/NISA-rapport: inkt op wit papier, eiken vlak, arcering voor wat hypothetisch is
+   PICTURE een tijdlijn op ware tijdschaal met elke vondst, daarna per schip drie aanzichten op 1:100
+   COLOUR wit papier, zwarte inkt, eikenbruin als vulling; per groep één inktkleur (karmijn, pruisisch blauw, oker, zeegroen)
+   TYPE Literata voor titels, Source Sans 3 voor tekst
+   LAYOUT titel en legenda boven, tijdlijn over de volle breedte, filterbalk, kaarten in één kolom; telefoon: alles gestapeld, tekeningen scrollen zijwaarts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131210);--ink:light-dark(#1b1a17,#ece6da);--mute:light-dark(#5d5850,#a9a196);--rule:light-dark(#d9d3c8,#3a362f);--panel:light-dark(#f6f2ea,#1c1a17);--oak:light-dark(#e6cc9f,#6b5230);--oak2:light-dark(#f4e7cf,#40331f);--rom:light-dark(#b3261e,#ef6b5f);--rbb:light-dark(#c4621a,#f0a060);--aak:light-dark(#0b4f8a,#6aa8e6);--utr:light-dark(#8a6a12,#d9b44a);--kiel:light-dark(#2c6e63,#6cc2b2);--verg:light-dark(#555049,#b8b0a4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px);text-wrap:balance;max-width:26ch}
+h2{font-size:24px;margin-bottom:8px}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{max-width:68ch;margin:14px 0 0;font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:28px;height:14px;border:1.4px solid var(--ink);display:inline-block}
+.sw.G{background:var(--oak)}
+.sw.S{background:var(--oak2)}
+.sw.H{border-style:dashed;background:repeating-linear-gradient(45deg,transparent 0 3px,color-mix(in srgb,var(--ink) 45%,transparent) 3px 4px)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tl{margin-top:26px;border-top:1.5px solid var(--ink);padding-top:10px}
+.lane{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;border-bottom:1px solid var(--rule);padding:8px 0}
+.lane h3{font-size:15px;font-family:"Source Sans 3",sans-serif;font-weight:600;letter-spacing:0}
+.lane h3 small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.track{position:relative}
+.gap{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--mute) 14%,transparent) 6px 7px)}
+.it{position:absolute;height:18px;display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--ink);background:none;border:0;padding:0;font-family:inherit}
+.it i{display:block;height:9px;border-radius:5px;flex:none}
+.it.h i{opacity:.45}
+.it:hover span,.it:focus-visible span{text-decoration:underline}
+.axis{position:relative;height:22px;margin-left:calc(9.5em + 12px);font-size:13px;color:var(--mute)}
+.axis b{position:absolute;font-weight:400;transform:translateX(-50%);top:2px}
+.axis b::before{content:"";position:absolute;left:50%;top:-6px;height:5px;border-left:1px solid var(--mute)}
+.gapnote{font-size:13px;color:var(--mute);margin:6px 0 0}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--rule);padding:10px max(4vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.chip,.seg button{font:inherit;font-size:14px;border:1.4px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:20px;padding:6px 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=false]{opacity:.45}
+.chip:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--aak);outline-offset:2px}
+.seg{display:inline-flex}
+.seg button{border-radius:0}
+.seg button:first-child{border-radius:20px 0 0 20px}
+.seg button:last-child{border-radius:0 20px 20px 0;margin-left:-1.4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font:inherit;font-size:16px;padding:6px 8px;min-height:40px;border:1.4px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.cards{display:grid;gap:18px}
+.card{border-top:2px solid var(--gc);padding:16px 0 6px;break-inside:avoid}
+.ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.ch h3{font-size:22px}
+.badge{font-size:13px;font-weight:600;color:var(--gc);border:1.2px solid var(--gc);border-radius:12px;padding:1px 9px}
+.when{font-size:15px;color:var(--mute)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 4px;font-size:15px}
+.dims b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{font-size:12.5px;border-radius:4px;padding:0 5px;margin-left:4px;border:1px solid var(--rule);color:var(--mute)}
+.st.G{background:var(--oak);color:var(--ink)}
+.st.S{background:var(--oak2);color:var(--ink)}
+.st.H{border-style:dashed}
+.draw{overflow-x:auto;padding:4px 0}
+.draw svg{display:block;max-width:none}
+.cap{font-size:13px;color:var(--mute);margin:2px 0 0}
+.note{margin:6px 0 0;max-width:80ch;font-size:15px}
+.alt{margin:4px 0 0;font-size:14px;color:var(--mute);max-width:80ch}
+.sil{display:grid;grid-template-columns:13em minmax(0,1fr);gap:4px 14px;align-items:center;border-bottom:1px solid var(--rule);padding:4px 0}
+.sil a{color:var(--ink);text-decoration:none;font-size:14px;line-height:1.25}
+.sil a small{display:block;color:var(--mute);font-size:13px}
+.bron{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.bron summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.bron ul{margin:4px 0 0;padding-left:18px;max-width:90ch}
+.bron li{margin-bottom:4px}
+.tree{border-top:1.5px solid var(--ink)}
+.tl-leg{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 6px;font-size:14px;color:var(--mute)}
+.tl-leg span{display:inline-flex;align-items:center;gap:8px}
+.tl-leg svg{color:var(--ink)}
+.scroll{overflow-x:auto}
+.treebox svg{display:block;width:100%;min-width:980px;height:auto}
+#tree text{font-family:"Source Sans 3",sans-serif;fill:var(--ink)}
+#tree .tt{font-family:Literata,Georgia,serif;font-weight:700;font-size:17px}
+#tree .dt{font-size:14px;fill:var(--mute)}
+#tree .ex{font-size:14px}
+#tree .ex[data-id]{cursor:pointer;fill:var(--aak);text-decoration:underline}
+#tree .ev{font-size:13.5px;fill:var(--mute);font-style:italic}
+#tree .el{font-size:13.5px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.dh{font-size:20px;margin:26px 0 4px}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:12px}
+.det figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 12px 10px}
+.det figcaption{font-size:14px;margin-top:6px}
+.det figcaption b{font-family:Literata,Georgia,serif;font-size:16px;display:block}
+.det figcaption small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.det svg{display:block;width:100%;height:auto}
+.det text{font-family:"Source Sans 3",sans-serif;font-size:13px;fill:var(--ink)}
+.prop{margin:8px 0 2px;font-size:15px;display:flow-root}
+.prop>b{margin-right:6px}
+.pc{display:inline-block;font-size:13.5px;border-radius:12px;padding:1px 10px;margin:2px 4px 2px 0;border:1.3px solid var(--ink)}
+.pc.A{background:var(--ink);color:var(--bg)}
+.pc.T{border-style:dashed;color:var(--mute);border-color:var(--mute)}
+.prop ul{margin:6px 0 0;padding-left:20px;max-width:85ch}
+.prop li{margin-bottom:3px}
+.pnote{max-width:78ch;margin:0 0 18px;font-size:15px}
+.empty{color:var(--mute);padding:20px 0}
+.src{font-size:14px;color:var(--mute);columns:2 22em;column-gap:32px}
+.src p{margin:0 0 6px;break-inside:avoid}
+footer{border-top:1.5px solid var(--ink)}
+@media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}.axis{margin-left:0}.sil{grid-template-columns:minmax(0,1fr)}.ch h3{font-size:20px}}
+@media print{.bar{display:none}.band{padding:12px 0}.draw{overflow:visible}}
+@media(prefers-reduced-motion:no-preference){.card{animation:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Vaartuigen uit Rijn en delta, 1e tot 11e eeuw, op schaal</h1>
+<p class="lead">Alle vondsten uit je bronnen, van Romeinse platbodem tot vroegmiddeleeuwse aak, boomstamboot en kielschip. Per schip staan het zij- en bovenaanzicht en een dwarsdoorsnede op hetzelfde breedste spant, allemaal op <b>1:100</b> (1 m = 1 cm bij afdrukken op 100%). Waar alleen een fragment bekend is, is de tekening een typeschets op basis van vergelijkbare schepen.</p>
+<div class="legend">
+<span><i class="sw G"></i>gemeten, groot deel bewaard</span>
+<span><i class="sw S"></i>geschat of gereconstrueerd door de onderzoekers</span>
+<span><i class="sw H"></i>hypothetisch, door mij aangevuld naar type</span>
+</div>
+<div class="tl" id="tl" aria-label="Tijdlijn van de vondsten"></div>
+<div class="axis" id="axis"></div>
+<p class="gapnote">De gearceerde zone (±300–650) is het gat in de vondsten tussen de laatste Romeinse en de eerste vroegmiddeleeuwse schepen. Klik op een naam om naar het schip te gaan.</p>
+</div>
+</header>
+<section class="band tree" aria-labelledby="th">
+<div class="wrap">
+<h2 id="th">Stamboom van de kim: van gespleten stam tot kimlat</h2>
+<p class="lead">De platbodem is in wezen een gespleten boomstamboot: de stam gaat in de lengte doormidden, de helften worden de zijkanten en er komen planken tussen als vlak. Daarna blijft van elke helft alleen de gekapte hoek over als L-vormige kimbalk, en die wordt in de loop der eeuwen steeds kleiner. Naast deze hoofdlijn lopen het Utrecht-type, dat de hele stam houdt, en de Noordse kielschepen, die bij de kogge samenkomen met de platbodemtraditie.</p>
+<div class="tl-leg">
+<span><svg width="44" height="10"><line x1="2" y1="5" x2="42" y2="5" stroke="currentColor" stroke-width="2"/></svg>aangetoond in het materiaal</span>
+<span><svg width="44" height="10"><line x1="2" y1="5" x2="42" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="7 4"/></svg>hypothese uit de literatuur</span>
+<span><svg width="44" height="10"><line x1="2" y1="5" x2="42" y2="5" stroke="currentColor" stroke-width="2.4" stroke-dasharray="0.1 5" stroke-linecap="round"/></svg>typologische tussenstap, geen vroeg voorbeeld</span>
+</div>
+<div class="scroll treebox"><svg id="tree" viewBox="0 0 1240 960" role="img" aria-label="Stamboom van de kimconstructie"></svg></div>
+<p class="note">De volgorde is typologisch, niet chronologisch. De oudste Romeinse pramen (Avenches, Lyon, eind 1e eeuw v.Chr.) hebben de L-kim al volledig, terwijl de duidelijkste gespleten boomstamboten juist later zijn. De techniek bleef bovendien naast de verdere ontwikkeling bestaan. Als drijfveer voor het kleiner worden van de kimbalk noemt Vlierman efficiënter houtgebruik en betere zaagmethoden; de Archeobrief en het Vleuten 1-rapport wijzen op schaarste aan grote eiken. Klik op een scheepsnaam om naar de kaart te gaan.</p>
+</div>
+</section>
+<nav class="bar" aria-label="Filters">
+<div class="wrap">
+<div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+<label class="ck"><input type="checkbox" id="hyp" checked> hypothetische tonen</label>
+<label class="ck">Sorteer <select id="sort"><option value="d">op datering</option><option value="L">op lengte</option></select></label>
+<div class="seg" role="group" aria-label="Weergave"><button id="vCards" aria-pressed="true">Kaarten</button><button id="vSil" aria-pressed="false">Silhouetten</button></div>
+</div>
+</nav>
+<main class="band"><div class="wrap"><div class="pnote"><h2>Voortstuwing</h2><p>Bij elk schip staat de meest waarschijnlijke manier van voortbewegen. <span class="pc A">zwart</span> betekent dat er sporen op dat schip zelf zijn (mastspoor, roeidol, stuurriem, slijtage), <span class="pc T">gestippeld</span> dat het label alleen volgt uit het scheepstype. Voor het type als geheel leunen de bronnen op afbeeldingen: de zuil van Igel toont een schip dat wordt gejaagd, een Nehalennia-altaar een schip dat wordt geboomd, de grafsteen van Blussus een korte mast zonder zeil met roeiers met peddels (N, VH). Voor de middeleeuwen laat een prent van Merian (1665) geroeide aken zien, beschrijft Alcuin (late 8e eeuw) geroeide schepen die met het achterschip op de oever worden getrokken, en tonen munten uit Dorestad en Quentovic een schip met mast (V2, T1, T2). Volgens Bockius stond de mast of jaagpaal van Romeinse pramen op ongeveer 24 of 30% van de lengte vanaf de boeg (B).</p></div><div id="list" class="cards"></div></div></main>
+<footer class="band"><div class="wrap">
+<h2>Bronnen</h2>
+<div class="src">
+<p><b>N</b> E. Norde, Verstening en verscheping; het ontstaan van het Zwammerdammer type, in: Oosting &amp; Van den Akker (red.), <i>Rivierscheepvaart</i> (9e Glavimans Symposion, 2006).</p>
+<p><b>B</b> R. Bockius, Antike Prahme, idem.</p>
+<p><b>VH</b> A. van Holk, Een Romeinse aak bij Vleuten-De Meern, idem; J. Bazelmans, inleiding idem.</p>
+<p><b>W7</b> Woerden-Kerkplein, uitwerking (RAP 910), hfst. 18 De ‘Woerden 7’.</p>
+<p><b>AB</b> W. Brouwers, E. Jansma &amp; M. Manders, Middeleeuwse scheepsresten in Nederland. De vroege middeleeuwen 500–1050, <i>Archeobrief</i> 2015-3.</p>
+<p><b>V1</b> M. Manders &amp; R. Hoegen, <i>Waardestelling Vleuten 1</i>, RAM 198 (2011).</p>
+<p><b>V2</b> M. Manders, <i>Waardestelling Vleuten 2</i>, RAM (2011).</p>
+<p><b>T1</b> L. van der Tuuk, Vroegmiddeleeuwse binnenvaartschepen in onze streken, <i>Spiegel der Zeilvaart</i> 2011/1.</p>
+<p><b>T2</b> L. van der Tuuk, Vroegmiddeleeuwse kielschepen 2. Kielschepen van eigen bodem, <i>Spiegel der Zeilvaart</i> 35-10 (2011).</p>
+<p><b>VL</b> K. Vlierman, <i>Kleine bootjes en middeleeuws scheepshout</i>, Scheepsarcheologie II (1996).</p>
+<p><b>LL</b> <i>Leven langs de Limes 4: Zwammerdam</i> (tentoonstellingsbrochure).</p>
+<p><b>EP</b> D. Ellmers &amp; R. Pirling, Ein mittelalterliches Schiff, <i>Die Heimat</i> 43 (1972).</p>
+<p><b>BT</b> Persoonlijke communicatie met BAAC en Batavialand (2020–2023).</p>
+<p><b>SY</b> W. Waldus &amp; A. Overmeer, <i>Scheepsarcheologie in de praktijk</i>, syllabus (2014).</p>
+<p>Hypothetische maten zijn mijn aanvulling op grond van het type of een genoemde parallel. De vormen zijn schematisch en geen bouwtekening.</p>
+</div>
+</div></footer>
+<script>
+{
+const PXM=10/(25.4/96);
+const G={rom:["Romeinse platbodem","var(--rom)"],rbb:["Romeinse boomstamboot","var(--rbb)"],aak:["Vroegmiddeleeuwse aak","var(--aak)"],utr:["Boomstamboot en Utrecht-type","var(--utr)"],kiel:["Kielschip, Noordse traditie","var(--kiel)"],verg:["Ter vergelijking","var(--verg)"]};
+// n naam, g groep, d0/d1 datering voor tijdlijn, dt dateringstekst, p plaats, L B H en status, sh vorm, m mast (fractie vanaf boeg), r roef, nt notitie, alt alternatieven, src
+const D=[
+["Mainz Prahm 1","rom",81,81,"kap 81","Mainz (DE)",26,"H",3.7,"G",0.95,"G","pram",null,0,"Ten minste 3,7 m breed, maar 2 m opgegraven. Ijzeren banden onder de bodem om op een oever te kunnen landen. Lengte geschat met Bockius' breedte × 7,1.","Norde noemt in zijn tabel 89.","N, B"],
+["Xanten-Wardt","rom",90,100,"kap 95 ± 5","Xanten (DE)",15,"S",2.6,"G",0.65,"G","pram",null,0,"Omgekeerd op de rivierbodem gevonden, 7 m bewaard. Eén L-vormige kimplank met één overnaadse gang erop. Laadvermogen ongeveer 10 ton bij 50 cm diepgang.","Bockius: ≥ 18,5 m bij index 7,1.","N, B"],
+["Zwammerdam 4","rom",97,97,"kap ±97","Zwammerdam",34,"G",4.4,"G",1.2,"G","pram",0.33,0,"Grootste schip van Zwammerdam. Knieën los op de leggers geplaatst. Baksteengruis in de naden wijst op een lading dakpannen of tegels.","Andere literatuur: na 150. Bockius: breedte 4,9 m, lengte 34,8 m.","N, B, LL"],
+["Yverdon 1","rom",70,100,"na 70, 2e helft 1e eeuw","Yverdon (CH)",22,"S",3.3,"G",0.9,"G","pram",null,0,"Leggers in paren met de knieën om en om naar stuur- en bakboord. Lengte tussen 20 en 24 m.","","N, B"],
+["De Meern 4","rom",100,125,"vóór 125 (voorlopig)","Leidsche Rijn, Utrecht",31.5,"S",4.75,"S",1.2,"H","pram",null,0,"Alleen bij een verkenning deels blootgelegd. Lijkt als stroombreker in een rivierbocht te zijn geplaatst.","Lengte 30–33 m.","N"],
+["Kapel-Avezaath","rom",100,160,"100–160 (C14)","Kapel-Avezaath",33,"S",4.5,"H",1.2,"H","pram",null,0,"Noodonderzoek: 18,4 m gezien, 13 m getekend. L-vormige kim; knieën om en om.","Lengte meer dan 30 m, mogelijk 36–37 m.","N, B"],
+["Pommerœul 1","rom",50,150,"50–150","Pommerœul (BE)",19,"S",3,"S",0.7,"S","pram",null,1,"12,7 m bewaard. Kimmen van een gehalveerde boomstam. Vermoedelijk een kajuit in het achterschip; sterk versleten gangboord past bij bomen.","Lengte 18–20 m.","N, B"],
+["De Meern 1","rom",142,154,"148 ± 6","Leidsche Rijn, Utrecht",25,"G",2.7,"G",1,"H","pram",0.36,1,"Lang en smal (1:9 tegen 1:7 bij de andere pramen). Roef met deurtjes en gereedschapsset in het achterschip, daarvoor een kombuis met stookplaats. Langste vlakplank 21,5 m. Rond 164 nog een bed in de roef geplaatst.","Syllabus: 26 m lang. Boordhoogte niet in de bronnen.","VH, N, SY"],
+["Woerden 7","rom",162,163,"kap winter 162/163","Woerden, Kerkplein",29.6,"S",4.7,"G",1.25,"G","pram",0.33,0,"25,4 m bewaard; 29,6 m = 100 Romeinse voet (omstreden methode). Roeibankdragers en riemslijtage: roeiinstallatie voor minstens 12 roeiers. Ongeveer 90% Midden-Duits hout, 10% lokaal. Zusterschip van Zwammerdam 6.","Norde (voorlopig): 130–138 ± 20.","W7, N, SY"],
+["Woerden 1","rom",169,175,"kap 169","Woerden",27.5,"S",3.6,"S",1.6,"S","pram",0.35,1,"Slechts 10 m opgegraven. Lading graan uit Limburg of Gallia Belgica. Vuurplaats en waarschijnlijk een roef; veel reparaties.","Lengte 25–30 m; Bockius 25,5 m.","N, B, VH"],
+["Woerden 2","rom",100,250,"Romeins, niet nader gedateerd in de bronnen","Woerden",22,"H",3.1,"S",1.2,"S","pram",null,0,"Gefragmenteerd. L-vormige kim, delen met zware ijzeren pennen verbonden.","Meer dan 20 m lang; Bockius: breedte 3,3 m.","N, B"],
+["Zwammerdam 6","rom",150,225,"150–225 (aardewerk)","Zwammerdam",20.3,"G",3.55,"G",1,"H","pram",0.33,0,"Spanten om en om maar niet in paren. Achteraf herkende roeiinstallatie, net als Woerden 7.","Brochure: 3,40 m breed en gebouwd 150–175.","N, B, W7, LL"],
+["Zwammerdam 2","rom",150,225,"150–225 (aardewerk)","Zwammerdam",22.75,"G",2.95,"G",0.95,"G","pram",0.33,0,"Leggers met pen-gatverbinding (mediterrane invloed). Licht mastspoor, eerder voor een jaaglijn. Breeuwsel met stuifmeel van zilver- en fijnspar.","Brochure: gebouwd begin 3e eeuw.","N, LL"],
+["Bevaix","rom",182,182,"kap 182","Bevaix, Neuchâtelmeer (CH)",19.4,"G",2.9,"G",0.9,"S","bevaix",null,0,"Spitser van vorm dan de Rijnpramen; vlakplanken schuin op de scheepsas. Laadvermogen 7–10 ton.","C14: 90 ± 60.","N, B"],
+["Druten","rom",195,205,"±200","Druten",27,"S",2.8,"G",1,"H","pramflare",null,1,"16 m bewaard. Schuinere wanden en een rondere kim dan bij het Zwammerdam-type. Resten van een cabine; lading lei- en kalksteen.","Minstens 27 m.","N, B"],
+["Xanten-Lüttingen","rom",270,300,"eind 3e eeuw","Xanten (DE)",34.8,"S",4.9,"G",1.2,"H","pram",null,0,"Jongste Romeinse praam aan de Rijn in Bockius' overzicht.","Minstens 30 m gemeten.","B"],
+["Zwammerdam 1","rbb",100,275,"Romeins, niet nader gedateerd in de bronnen","Zwammerdam",7,"H",0.9,"H",0.5,"H","dugout",null,0,"Boomstamkano met een visbun (gaten in de boorden om vis vers te houden), een dekje en dolboorden.","","LL"],
+["Zwammerdam 3","rbb",100,275,"Romeins, niet nader gedateerd in de bronnen","Zwammerdam",10.6,"G",1.1,"H",0.6,"H","dugout",null,0,"Uitgeholde eik, opgeboeid met planken van zilverspar. Kon worden geroeid en gezeild.","","LL"],
+["Zwammerdam 5","rbb",100,275,"Romeins, niet nader gedateerd in de bronnen","Zwammerdam",6,"S",0.8,"H",0.45,"H","dugout",null,0,"Minstens 5,5 m. Achterkant vervangen door een inzet; later als viskaar hergebruikt.","","LL"],
+["Utrecht 6","aak",677,683,"kap ±677, reparatie ±683","Catharijnesingel, Utrecht",16,"S",2.3,"H",0.6,"H","lancet",0.13,0,"Oudste vroegmiddeleeuwse platbodem van Nederland. Blootgelegd: ±8 × 2,5 m van het voorschip; het achterschip ligt nog achter de damwand. Symmetrisch, lancetvormig bovenaanzicht met weinig rechte stukken. Twee bodemplanken uit één boom, de boordgangen uit een tweede; kromhouten uit één stuk; mosbreeuwsel met moslatten. Hout uit het Duitse Rijnland (dendro: Jansma 2013). Uitsparing in spant 15, ver voor en buiten de hartlijn: mastspoor, meerpaal of punt voor een jaaglijn (positie bij benadering getekend). Gaten tussen spant 10 en 11: roeidollen of verstaging?","Lengte 16 m volgens persoonlijke communicatie (BT), bij aanname van symmetrie. Kimhoek in het veld 140° (kimgang 62 cm, holte dan ±40 cm), waarschijnlijk vervormd door de gronddruk op 4–5 m diepte; hier plausibel gereconstrueerd als 110°, holte ±0,6 m. Breedte afgeleid. Archeobrief: fragmenten 7,15 × 2,1 m.","AB, BT"],
+["Domburg Duinburcht","aak",750,800,"750–800 (C14)","Domburg",16,"H",2.8,"H",1,"H","aak",null,0,"Alleen een kimplank met verdikking, hergebruikt als afwateringsgoot van de ringwalburg. Badorf-scherven ondersteunen de datering.","","AB, VL, T1"],
+["Kalkar-Niedermörmter","aak",802,802,"±802","Kalkar (DE)",18,"H",3,"H",1.1,"H","aak",null,0,"Platbodem in een oude Rijntak, nog met een lading tufsteen aan boord.","","AB"],
+["Leiderdorp","aak",809,809,"±809","Leiderdorp",16,"H",2.8,"H",1,"H","aak",null,0,"Fragment van een bodemplaat in een Karolingische geul. Hout van de oeverwallen in de Rijn-Maasdelta; klinknagels in de buurt.","","AB"],
+["Cothen","aak",826,850,"na ±826","Kromme Rijn bij Cothen",20,"S",3.2,"S",1.25,"S","aak",null,0,"Vondst uit 1995 in de bedding van de Oude Rijn, vlak bij Dorestad: legger, kromhout en vlakplank.","Breedte 2,5–4 m.","AB, T1"],
+["Leeuwarden","aak",876,900,"na ±876","Oldehoofsterkerkhof, Leeuwarden",15,"H",2.8,"H",1,"H","aak",null,0,"Kimplank met pengaten en een sleufje van een sintelnagel, hergebruikt in een waterput.","","AB"],
+["Deventer III","aak",913,940,"na ±913","IJsselstraat, Deventer",17.5,"S",2.5,"S",1,"H","aak",null,0,"Fragment 5,3 × 1,5 m: kimgang, vlakgang en inhouten. Mosbreeuwsel met houten prikken; vrijwel gelijk aan Deventer I.","Maten naar Vlierman, vergeleken met de aak uit Utrecht.","AB, VL"],
+["Vleuten 2","aak",956,962,"kap 959 ± 3","Leidsche Rijn, Utrecht",18,"S",3.5,"S",1.15,"G","aak",null,0,"Best bewaarde vroegmiddeleeuwse aak. Geen ijzer gebruikt; onderste boordgangen gladboordig, derde overnaads. Noordse pennen naast gewone pennen met deutel, een roeidol en twee stootranden. Kromhouten: stam verticaal, tak horizontaal.","RCE-rapport 2011: 2,5 m breed, hout van buiten Nederland. Archeobrief: 3,5 m, hout uit de Ardennen. Lengte ten hoogste 20 m.","V2, AB, T1"],
+["Deventer I","aak",990,990,"kap voorjaar 990","IJsselstraat, Deventer",17.5,"S",2.5,"S",1,"H","aak",null,0,"Fragment 5,4 × 1,1 m. Afgeschuinde kimplank waarop de boorden overnaads vastzaten. Pennen met wigjes; hout uit de Ardennen.","","AB, VL"],
+["Tiel I","aak",990,1013,"na ±990","Tol-Zuid, Tiel",17,"H",3,"H",1,"H","aak",null,0,"Delen van vlak en kimplank in een kade uit 1013/1014: hooguit een decennium in de vaart.","","AB"],
+["Tiel II","aak",998,998,"±998","Tol-Zuid, Tiel",17,"H",3,"H",1,"H","aak",null,0,"Ruim tien jaar gevaren, uitgebrand en in de havenbeschoeiing verwerkt. Moslatten met het vroegste type sintels.","","AB"],
+["Utrecht 3","aak",998,1010,"1004 ± 6","Waterstraat, Utrecht",23,"G",4.2,"S",1.2,"H","aak",null,0,"Vrijwel complete aak, met één boord bewust verwijderd en als oeverbeschoeiing tegen de wal gezet.","Vlak 3,3 m breed, romp dus meer dan 4 m. C14 gaf eerder 770–998.","AB, T1, VL"],
+["Deventer II","aak",1035,1035,"±1035","IJsselstraat, Deventer",14,"S",2.6,"S",1,"H","aaksharp",0.35,0,"Brede kimplank (70–75 cm) uit de helft van een eik van 1,5 m. Legger met mastvoet; romp wordt naar de stevens smaller, mogelijk zeilbaar. Uitgebrand en als kade hergebruikt.","Vlakbreedte ±2,1 m.","AB, VL, T1"],
+["Kuinre","utr",450,550,"450–550 (C14)","Kuinre (Almere)",6,"H",0.8,"H",0.4,"H","dugout",null,0,"Stevendeel van een eiken boomstamboot (3 × 0,3 m) met een duidelijke kim tussen boeg en bodem.","","AB"],
+["Oegstgeest NR I","utr",612,612,"±612","Nieuw-Rhijngeest, Oegstgeest",10,"H",1.4,"H",0.6,"H","dugout",null,0,"Bodemdeel van een boomstamboot, hergebruikt in een waterput. Hout uit het Duitse Rijnland.","","AB"],
+["Oegstgeest NR II","utr",653,653,"±653","Nieuw-Rhijngeest, Oegstgeest",10,"H",1.8,"H",0.8,"H","utr",null,0,"Negen fragmenten in een waterput, deels van een opgeboeide boomstamboot. Pen met trapeziumvormige kop, bekend uit de Slavische scheepsbouw.","","AB"],
+["Rotterdam (Rotte)","utr",650,750,"laat-Merovingisch","Rotte, Rotterdam",9.5,"G",0.76,"G",0.4,"H","dugout",null,0,"Boomstamboot van zilverspar met platte stevenplaten; herkomst bovenloop van de Rijn.","9–10 m bewaard.","AB"],
+["Vleuten 1","utr",734,760,"tpq 734 ± 7","Leidsche Rijn, Utrecht",15,"S",2.2,"H",0.9,"H","utr",null,0,"Bodemplaat van een opgeboeide boomstamboot, 1,1 m breed. Vroegste Utrecht-type. Hout uit het Duitse Rijnland; in situ bewaard.","Naschrift V1: mogelijk opgebouwd uit drie uitgebogen stammen.","V1, AB, T1"],
+["Zeewolde PZ49","utr",850,950,"±900 (C14)","Zeewolde",10,"H",2.5,"S",0.75,"S","utr",null,0,"Bodemdeel 5,5 × 2,5 × 0,75 m; voor- en achterkant niet te onderscheiden.","","AB, V1"],
+["Limmen a","utr",900,950,"1e helft 10e eeuw","De Krocht, Limmen",8,"H",1.5,"H",0.6,"H","utr",null,0,"Uitgehold bodemdeel van 3 cm dik in een waterput; daarnaast vijf Noordse klinknagels.","","AB"],
+["Dreumelse Waard","utr",912,940,"na ±912","Waal tegenover Tiel",15,"H",3,"H",1.1,"H","utr",null,0,"Eén spant met pengaten voor een boordgang; de afmetingen wijzen op een groot schip.","","AB"],
+["Utrecht 1","utr",1008,1030,"na ±1008/1019","Van Hoornekade, Utrecht",17.8,"S",3.8,"H",1.3,"H","utr",0.33,0,"Naamgever van het Utrecht-type. Uitgebogen boomstam van 14 × 2 m, verlengd met stevenplaten; 36 wrangen; drie forse overnaadse gangen met wilgenhouten pennen.","Gevonden 1930 (V1 zegt 1933). Mastgat op ⅓ (AB) of ⅕ (T1) van de voorsteven.","AB, T1, VL"],
+["Utrecht 2","utr",1000,1050,"begin 11e eeuw","Waterstraat, Utrecht",12.8,"G",3,"G",1,"H","utr",null,0,"Lijkt sterk op Utrecht 1. Geen ijzer gebruikt.","","AB"],
+["Velsen","utr",1000,1100,"11e eeuw","Spaarndammerpolder, Velsen",6.5,"S",1.3,"H",0.6,"H","utr",0.33,0,"Kleine boot van het Utrecht-type: 5,78 × 1 m bewaard, twee overnaadse gangen, klein mastspoor op een derde van de voorsteven.","","AB"],
+["Hunze","utr",1019,1100,"1019–1156 (C14)","Hunze, Drenthe",10,"H",2,"H",0.8,"H","utr",null,0,"Twee spanten, vermoedelijk van een opgeboeide boomstamboot.","","AB, V1"],
+["Solleveld","kiel",550,650,"550–650","Solleveld, Den Haag",8,"H",1.8,"H",0.6,"H","kiel",null,0,"Bootgraf: de klinknagels lagen nog in rijen, het hout was vergaan. Beste parallellen in Angelsaksisch Kent.","","AB"],
+["Dorestad","kiel",739,780,"na ±739","Hoogstraat II, Wijk bij Duurstede",14,"H",3.5,"H",1.1,"H","kiel",null,0,"Huidfragment met Noordse klinknagels, gangen 24–27 cm; Noordse pen met bolle kop; wrang zonder pennen bij de kiel. Hout uit het Nederlandse of Oost-Friese kustgebied. Silhouet naar Gredstedbro/Nydam.","","AB, T2, VL"],
+["Domburg Badstraat","kiel",769,800,"na 769","Domburg",14,"H",3.5,"H",1.1,"H","kiel",null,0,"Drie overnaadse planken met houten pennen; hout uit Zuid-Engeland, mogelijk een Angelsaksisch schip.","","AB"],
+["Antwerpen","kiel",875,925,"late 9e/vroege 10e eeuw?","Linkeroever Schelde, Antwerpen",24,"H",5.2,"H",1.9,"H","kiel",null,0,"Gangdelen en inhouten in Noordse traditie met roeipoorten: vermoedelijk een langschip. Silhouet naar het Gokstadschip.","C14 dateert het hout ver na de Vikingperiode.","T2"],
+["Vlaardingen (lokaal)","kiel",900,1000,"10e eeuw","Markt, Vlaardingen",15,"H",4,"H",1.3,"H","kiel",null,0,"Huiddelen met ijzeren nagels, in onze streken gebouwd, hergebruikt als bekisting van een grafkuil. Breeuwsel van schapenwol.","","T2, AB"],
+["Vlaardingen (Engels)","kiel",990,1010,"±1000","Markt, Vlaardingen",16,"H",4.5,"H",1.4,"H","kiel",null,0,"Gesloopt schip in Noordse traditie van Zuid-Engels hout; breeuwsel van runderhaar. Silhouet naar Roskilde-wrak 1 (16 m).","","T2"],
+["Tiel Tol-Zuid","kiel",995,1008,"kap 995–1008","Tol-Zuid, Tiel",18,"S",4.8,"H",1.5,"H","kiel",null,0,"Huidgangen van ±5 m met vierkante klinkplaatjes, deels verbrand; hergebruikt in de havenwerken. Vergelijkbaar met Skuldelev 1. Mogelijk verband met de Vikingaanval van 1006.","Lengte 15–22 m. Hout grotendeels uit Zuid(west)-Engeland.","T2, AB"],
+["Utrecht 4","kiel",1000,1025,"1e kwart 11e eeuw","Waterstraat, Utrecht",15,"H",4,"H",1.3,"H","kiel",null,0,"Planken van een in Noordse traditie gebouwd schip, hergebruikt in de kadebeschoeiing van de Vecht.","","AB, T2"],
+["Krefeld-Gellep","verg",1200,1400,"13e–14e eeuw (aardewerk)","Rheinhafen Krefeld (DE)",14.5,"S",3.36,"S",0.82,"S","krefeld",0.36,0,"Plompe Rijnkahn met trapeziumvormige bodem, spiegelheck en schopvormige, open boeg om op de oever te lossen. Bodem eerst gebouwd, knieën om en om, omgeslagen spijkers: Ellmers' argument voor een ononderbroken Keltische traditie. 5 t eigen gewicht, 5–7 t lading.","Van der Tuuk noemt uit Krefeld een gesplitste boomstamboot uit de late 10e eeuw; mogelijk een ander schip.","EP, T1"]
+].map((a,i)=>({id:"s"+i,n:a[0],g:a[1],d0:a[2],d1:a[3],dt:a[4],p:a[5],L:a[6],sL:a[7],B:a[8],sB:a[9],H:a[10],sH:a[11],sh:a[12],m:a[13],r:a[14],nt:a[15],alt:a[16],src:a[17]}));
+D.forEach(s=>{const o=[s.sL,s.sB,s.sH];s.st=o.every(x=>x=="H")||o.filter(x=>x=="H").length>=2?"H":o.includes("S")||o.includes("H")?"S":"G";});
+const SRC={N:"E. Norde, ‘Verstening en verscheping; het ontstaan van het Zwammerdammer type’, in: R. Oosting & J. van den Akker (red.), Rivierscheepvaart. Inleidingen 9e Glavimans Symposion (2006), 39–58.",
+B:"R. Bockius, ‘Antike Prahme und ihre Rolle innerhalb der Binnenschiffahrt der gallisch-germanischen Provinzen’, in: Oosting & Van den Akker (red.), Rivierscheepvaart (2006), 6–24.",
+VH:"A. van Holk, ‘Een Romeinse aak bij Vleuten-De Meern’, in: Oosting & Van den Akker (red.), Rivierscheepvaart (2006), 25–38; met J. Bazelmans, ‘Het schip van Vleuten: een vreemde eend in de bijt’, idem, 3–5.",
+W7:"Woerden-Kerkplein, uitwerking archeologisch onderzoek (RAP 910), hoofdstuk 18: ‘De “Woerden 7”: een Romeinse platbodem’.",
+AB:"W. Brouwers, E. Jansma & M. Manders, ‘Middeleeuwse scheepsresten in Nederland. De vroege middeleeuwen 500–1050’, Archeobrief 2015-3, 6–21.",
+V1:"M. Manders & R. Hoegen, Waardestelling Vleuten 1, Rapportage Archeologische Monumentenzorg 198 (RCE, 2011).",
+V2:"M. Manders e.a., Waardestelling Vleuten 2, Rapportage Archeologische Monumentenzorg (RCE, 2011).",
+T1:"L. van der Tuuk, ‘Vroegmiddeleeuwse binnenvaartschepen in onze streken’, Spiegel der Zeilvaart 2011/1, 47–52.",
+T2:"L. van der Tuuk, ‘Vroegmiddeleeuwse kielschepen 2. Kielschepen van eigen bodem’, Spiegel der Zeilvaart 35-10 (2011).",
+VL:"K. Vlierman, Kleine bootjes en middeleeuws scheepshout met constructiedetails, Scheepsarcheologie II (Lelystad 1996), 79–169.",
+LL:"Leven langs de Limes 4: Zwammerdam. Duik in het Romeinse verleden! (tentoonstellingsbrochure provincie Zuid-Holland).",
+EP:"D. Ellmers & R. Pirling, ‘Ein mittelalterliches Schiff’, Die Heimat 43 (1972) (Archäologie in Krefeld).",
+SY:"W.B. Waldus & A.B.M. Overmeer, Scheepsarcheologie in de praktijk in Nederland, syllabus IFMAF/GIA, versie 1.1 (2014), kader 1.",
+BT:"Persoonlijke communicatie met BAAC en Batavialand (2020–2023)."};
+
+// ---- voortstuwing ----
+// status A = sporen op dit schip, T = naar type
+const PDEF={rom:[["jagen","T"],["bomen","T"],["stuurriem","T"]],rbb:[["peddelen of roeien","T"],["bomen","T"]],aak:[["stuurriem","T"],["jagen","T"],["bomen","T"]],utr:[["jagen","T"],["bomen","T"]],kiel:[["roeien","T"],["zeil","T"]],verg:[["jagen","T"]]};
+const PROP={
+"De Meern 1":{m:[["jagen aan korte mast","A"],["stuurriem","A"],["peddelen","A"]],v:["Mastspoor in spant 48: een zware legger met ijzeren beugels waartussen een wig de mastvoet vastzette (VH).","Stuurriem rustte op de T-vormige achterstevenplaat, die als bolder diende; de roerganger stond op een uitneembaar dek boven de roef (VH).","Peddel, hoosschop en pikhaak in de roef (VH).","Een zeil noemt Van Holk ‘voorbarig’: de Blussus-steen toont een korte mast zonder zeil en roeiers met peddels (VH)."],o:{stuur:1}},
+"Woerden 7":{m:[["zeil (hulp)","A"],["jagen","A"],["roeien","A"],["stuurriem","A"]],v:["Mastspoor op ⅓ van de lengte vanaf de boeg, met mastkast; de mastbank is niet teruggevonden (W7).","Roeibankdragers met zwaluwstaartinkepingen en slijtplekken van riemen in het opboeisel: plaats voor minstens 12 roeiers (W7, SY).","Spil met twee vierkante gaten in het achterschip, vermoedelijk voor de ophanging van het roer (W7).","Volgens de opgravers diende roeien vooral om op koers te blijven; stroomopwaarts roeien is niet bewezen (W7)."],o:{stuur:1,roei:[.08,.35]}},
+"Zwammerdam 4":{m:[["zeil (hulp)","A"],["jagen","T"],["stuurriem","A"]],v:["Mastvoet (LL).","Een complete stuurriem van 5,15 m met een blad van ±3 m lag los bij het schip en hoorde er mogelijk bij (LL, W7, VL)."],o:{stuur:1}},
+"Zwammerdam 6":{m:[["roeien","A"],["zeil (hulp)","T"],["jagen","T"],["stuurriem","T"]],v:["Op de tekeningen is achteraf dezelfde roeiinstallatie herkend als bij Woerden 7 (W7).","Volgens de brochure kon het schip zowel geroeid als gezeild worden (LL)."],o:{roei:[.1,.35]}},
+"Zwammerdam 2":{m:[["jagen aan jaagmast","A"],["stuurriem","T"]],v:["Het mastspoor is te licht voor een grote mast; eerder een kleine mast voor een jaaglijn (N, naar De Weerd)."]},
+"Woerden 1":{m:[["zeil (hulp)","A"],["jagen","A"],["stuurriem","T"]],v:["Mastspant met bewaarde mastbank (W7).","Van het midden van het mastspant tot de boeg is het 7,40 m (B)."],o:{m:.27}},
+"Pommerœul 1":{m:[["bomen","A"],["jagen","T"]],v:["Sterk versleten gangboord: vermoedelijk liep de schipper hier heen en weer met de vaarboom (N)."]},
+"Xanten-Wardt":{m:[["zeil (hulp)","A"],["jagen","A"]],v:["Mastspoor; uit de afmetingen is niet af te leiden of het voor een zeil of een jaagmast was. Mogelijk stroomafwaarts gezeild en stroomopwaarts getrokken (N)."]},
+"Druten":{m:[["jagen","T"],["stuurriem","T"]],v:["Geen sporen in de bronnen; Lehmann acht jagen waarschijnlijk (N)."]},
+"Zwammerdam 1":{m:[["roeien","A"],["bomen","T"]],v:["Dolboorden om te kunnen roeien zonder de zijkanten te laten slijten (LL)."],o:{roei:[.3,.7]}},
+"Zwammerdam 3":{m:[["roeien","A"],["zeil","A"]],v:["Volgens de brochure kon dit bootje zowel geroeid als gezeild worden (LL)."]},
+"Vleuten 2":{m:[["roeien","A"],["stuurriem","T"],["jagen","T"]],v:["Roeidol: een pen in een klamp aan de binnenkant van het berghout, vastgezet in een inkeping in de derde gang; slijtplek van de riem (V2).","Twee identieke klampen aan bakboord: meerdere roeidollen kort na elkaar aan beide boorden (V2).","Het rapport neemt aan dat aken stroomafwaarts met een roer en eventueel een klein zeil voeren en stroomopwaarts werden gejaagd (V2)."],o:{roei:[.67,.8]}},
+"Utrecht 6":{m:[["jagen","T"],["roeien","T"],["stuurriem","T"]],v:["Uitsparing in spant 15, ver voor en buiten de hartlijn: mastspoor, meerpaal of punt voor een jaaglijn; zeilen lijkt met die positie lastig (BT).","Gaten tussen spant 10 en 11: mogelijk roeidollen of verstaging (BT).","De restgeul loopt richting het Lijnpad; mogelijk een jaagpad al in de late 7e eeuw (BT, hypothese)."]},
+"Deventer II":{m:[["zeil (hulp)","A"],["jagen","A"]],v:["Extra zware legger met uitsparing voor een mastvoet (AB, VL).","De romp wordt naar de stevens smaller; daardoor kon er mogelijk mee gezeild worden (T1, VL)."]},
+"Utrecht 1":{m:[["jagen","A"],["zeil (hulp)","A"],["zijroer","A"]],v:["Klein mastspoor in wrang 11, voor een jaaglijn of bij gunstige wind een klein zeil (AB, T1).","Vage sporen van een zijroer aan stuurboord (T1).","Echt roeien was volgens Van der Tuuk vrijwel ondoenlijk (T1)."],o:{zij:1}},
+"Velsen":{m:[["jagen","A"],["peddelen","T"]],v:["Klein mastspoor in een legger op ongeveer een derde van de voorsteven (AB)."]},
+"Vleuten 1":{m:[["bomen","A"],["jagen","T"]],v:["Grote, uitgesleten gaten aan het uiteinde, mogelijk voor tuigage of roer (V1).","Vlakbij lag een kloetijzer: de ijzeren punt van een vaarboom of pikhaak (V1)."]},
+"Rotterdam (Rotte)":{m:[["peddelen","T"],["bomen","T"]],v:["Gat in het steveneinde, mogelijk voor een paal of een roer (AB)."]},
+"Antwerpen":{m:[["roeien","A"],["zeil","T"]],v:["Roeipoorten van dezelfde vorm en maat als bij het Gokstadschip (T2)."],o:{roei:[.15,.85]}},
+"Dorestad":{m:[["zeil","T"],["roeien","T"]],v:["Plank met een rij schuin geboorde pengaten, mogelijk voor een randgaarde of een versterking voor een roeidol of stuurriem (VL)."]},
+"Tiel Tol-Zuid":{m:[["zeil","T"],["roeien","T"]],v:["Geen sporen; vergelijkbaar met Skuldelev 1, een zeilend vrachtschip (T2)."]},
+"Vlaardingen (Engels)":{m:[["zeil","T"],["roeien","T"]],v:["Geen sporen; vergelijkbaar met Roskilde-wrak 1, een zeilend vrachtschip (T2)."]},
+"Krefeld-Gellep":{m:[["jagen aan treidelmast","A"],["zeil (hulp)","T"]],v:["Mast ongeveer 2 m voor het midden; waarschijnlijk zat de treidellijn aan de top (EP).","Een houten zijzwaard uit dezelfde laag wijst mogelijk op zeilen, maar hoort niet zeker bij dit schip (EP)."]}
+};
+D.forEach(x=>{const q=PROP[x.n];x.pm=q?q.m:PDEF[x.g];x.pv=q?q.v:[];x.po=q&&q.o||{};if(x.po.m!=null&&x.m==null)x.m=x.po.m;});
+const f=(x)=>(+x).toLocaleString("nl-NL",{maximumFractionDigits:2});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---- vormen (meter, x 0 = achtersteven, x L = voorsteven, y omhoog) ----
+const samp=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+function side(s){const{L,H}=s;const k=s.sh;
+ if(k=="pram"||k=="pramflare"||k=="bevaix"){const e=(k=="bevaix"?.15:.12)*L,r=(k=="bevaix"?.6:.55)*H;return[[0,r],[e,0],[L-e,0],[L,r],[L,H],[0,H]];}
+ if(k=="aak"||k=="aaksharp"||k=="lancet"){const e=(k=="lancet"?.14:.1)*L,r=.45*H;return[[0,r],[e,0],[L-e,0],[L,r],...samp(20,t=>{const x=L*(1-t),u=2*x/L-1;return[x,H+.12*H*u**4]})];}
+ if(k=="utr"){return[...samp(30,t=>{const x=L*t,u=2*x/L-1;return[x,.55*H*u*u]}),...samp(30,t=>{const x=L*(1-t),u=2*x/L-1;return[x,H+.35*H*u*u]})];}
+ if(k=="dugout"){const e=.08*L,r=.35*H;return[[0,r],[e,0],[L-e,0],[L,r],[L,H*1.05],[L/2,H],[0,H*1.05]];}
+ if(k=="kiel"){const q=(a,b,c,t)=>(1-t)**2*a+2*(1-t)*t*b+t*t*c;const up=1.3*H;
+  const st=samp(12,t=>[q(.16*L,0,0,1-t),q(-.06*H,-.06*H,up,1-t)]);const bw=samp(12,t=>[q(.84*L,L,L,t),q(-.06*H,-.06*H,up,t)]);
+  return[...st,...bw,...samp(20,t=>{const x=L*(1-t),u=2*x/L-1;return[x,H+.3*H*u*u]})];}
+ if(k=="krefeld")return[[0,.15*H],[.05*L,0],[.72*L,0],[L,.35*H],[L,.6*H],[.86*L,H],[0,H]];
+ return[[0,0],[L,0],[L,H],[0,H]];}
+function half(s,x){const L=s.L,u=Math.abs(2*x/L-1),k=s.sh;
+ if(k=="pram"||k=="pramflare"){const e=.12;const t=x/L;return t<e?.8+.2*t/e:t>1-e?.8+.2*(1-t)/e:1;}
+ if(k=="bevaix")return 1-.7*Math.max(0,(u-.4)/.6)**1.6;
+ if(k=="aak")return 1-.45*Math.max(0,(u-.7)/.3)**1.5;
+ if(k=="aaksharp")return 1-.6*Math.max(0,(u-.35)/.65)**1.3;
+ if(k=="lancet")return .14+.86*Math.max(0,1-u*u)**.55;
+ if(k=="utr")return .3+.7*Math.max(0,1-u**2.5)**.6;
+ if(k=="dugout")return .5+.5*Math.max(0,1-u**4)**.5;
+ if(k=="kiel")return Math.max(0,1-u*u)**.75;
+ if(k=="krefeld")return .95-.2*(x/L)+.05*(1-u*u);
+ return 1;}
+function sect(s,cx,y0){const B=s.B*PXM,H=s.H*PXM,k=s.sh,b=B/2;
+ const P=(pts)=>"M"+pts.map(p=>(cx+p[0]).toFixed(1)+","+(y0-p[1]).toFixed(1)).join("L");
+ if(k=="pram"||k=="bevaix")return{o:P([[-b,H],[-b,0],[b,0],[b,H]]),fr:P([[-b+2,3],[b-2,3],[b-2,H*.8]])};
+ if(k=="pramflare"||k=="aak"||k=="aaksharp"||k=="krefeld"||k=="lancet"){const a=k=="krefeld"?.5:k=="pramflare"?.27:k=="lancet"?.364:.25;const b0=b-H*a;return{o:P([[-b,H],[-b0-1,-1.5],[-b0,0],[b0,0],[b0+1,-1.5],[b,H]]),fr:P([[-b0+2,3],[b0-2,3],[b-2,H*.85]])};}
+ if(k=="utr"){const lb=.36*B,lh=.45*H;const c=`M${cx-b},${y0-H}L${cx-lb},${y0-lh}C${cx-lb},${y0-lh*.3} ${cx-lb*.55},${y0} ${cx},${y0}C${cx+lb*.55},${y0} ${cx+lb},${y0-lh*.3} ${cx+lb},${y0-lh}L${cx+b},${y0-H}`;return{o:c,fr:""};}
+ if(k=="dugout")return{o:`M${cx-b},${y0-H}C${cx-b},${y0-H*.1} ${cx-b*.6},${y0} ${cx},${y0}C${cx+b*.6},${y0} ${cx+b},${y0-H*.1} ${cx+b},${y0-H}`,fr:""};
+ if(k=="kiel"){const kd=Math.max(3,.12*PXM);return{o:`M${cx-b},${y0-H}Q${cx-b*.9},${y0-H*.2} ${cx-3},${y0}L${cx-2},${y0+kd}L${cx+2},${y0+kd}L${cx+3},${y0}Q${cx+b*.9},${y0-H*.2} ${cx+b},${y0-H}`,fr:""};}
+ return{o:P([[-b,H],[-b,0],[b,0],[b,H]]),fr:""};}
+
+// constructieve dwarsdoorsnede (Romeinse L-kim / vroegmiddeleeuwse kim met verdikking), naar Vlierman 1996 fig. 73 en RAM Vleuten 2 afb. 9
+function secSVG(s,cx,y0){const M=PXM,b=s.B/2,H=s.H,st=s.st,k=s.sh;
+ const A=st=="H"?'fill="none" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 2"':`fill="${st=="G"?"var(--oak)":"var(--oak2)"}" stroke="var(--ink)" stroke-width=".8" stroke-linejoin="round"`;
+ const F=st=="H"?A:'fill="var(--panel)" stroke="var(--ink)" stroke-width=".7" stroke-linejoin="round"';
+ const T=m=>Math.max(m,2.2/M);
+ const P=(pts,a=A)=>`<polygon points="${pts.map(q=>(cx+q[0]*M).toFixed(1)+","+(y0-q[1]*M).toFixed(1)).join(" ")}" ${a}/>`;
+ const both=(pts,a)=>P(pts,a)+P(pts.map(q=>[-q[0],q[1]]),a);
+ const seams=(x0,x1,y,h,step)=>{let r="";for(let x=x0+step;x<x1-step/2;x+=step)r+=`<line x1="${(cx+x*M).toFixed(1)}" y1="${(y0-y*M).toFixed(1)}" x2="${(cx+x*M).toFixed(1)}" y2="${(y0-(y+h)*M).toFixed(1)}" stroke="var(--ink)" stroke-width=".6"/>`;return r;};
+ let o="";
+ if(k=="pram"||k=="bevaix"||k=="pramflare"){
+  const fl=k=="pramflare"?.27:0,t=T(.07),tl=T(.08),hL=Math.min(.55*H,.65),wL=.35,g=T(.06),xo=b-g-fl*H;
+  o+=P([[-(xo-wL),0],[xo-wL,0],[xo-wL,t],[-(xo-wL),t]])+seams(-(xo-wL),xo-wL,0,t,.42);
+  o+=both([[xo,0],[xo+fl*hL,hL],[xo+fl*hL-tl,hL],[xo-tl,t],[xo-wL,t],[xo-wL,0]]);
+  const y1=hL-.12,y2=.88*H;o+=both([[xo+fl*y1,y1],[xo+fl*y1+g,y1],[xo+fl*y2+g,y2],[xo+fl*y2,y2]]);
+  const y3=.8*H,o2=T(.025);o+=both([[xo+fl*y3-o2,y3],[xo+fl*y3,y3],[xo+fl*H,H],[xo+fl*H-o2,H]]);
+  const xi=xo-tl,lh=T(.13);o+=P([[-xi,t],[xi,t],[xi,t+lh],[-xi,t+lh]],F);
+  o+=P([[xi-T(.1),t+lh],[xi,t+lh],[xi+fl*.7*H,.7*H],[xi+fl*.7*H-T(.08),.7*H]],F);
+  return o;}
+ if(k=="aak"||k=="lancet"||k=="aaksharp"||k=="krefeld"){
+  const f=s.n=="Vleuten 2"?.3:{aak:.25,lancet:.364,aaksharp:.6,krefeld:.5}[k],ws=T(.035),tk=T(.03),re=k=="krefeld"?0:T(.06),rw=T(.04),wk=.32;
+  const xf=b-f*(H+.03)-ws,xe=xf-.01;
+  o+=P([[-(xe-wk),0],[xe-wk,0],[xe-wk,tk],[-(xe-wk),tk]])+seams(-(xe-wk),xe-wk,0,tk,.38);
+  o+=re?both([[xe,0],[xe,re],[xe-rw,re],[xe-rw,tk],[xe-wk,tk],[xe-wk,0]]):both([[xe,0],[xe,tk],[xe-wk,tk],[xe-wk,0]]);
+  o+=both([[xf,-.03],[xf+ws,-.03],[xf+ws+f*(H+.03),H],[xf+f*(H+.03),H]]);
+  const n=s.n=="Vleuten 2"?3:H>1?3:2;for(let i=1;i<n;i++){const y=i*H/n,x=xf+f*(y+.03);o+=`<line x1="${(cx+x*M).toFixed(1)}" y1="${(y0-y*M).toFixed(1)}" x2="${(cx+(x+ws)*M).toFixed(1)}" y2="${(y0-y*M).toFixed(1)}" stroke="var(--ink)" stroke-width=".7"/><line x1="${(cx-x*M).toFixed(1)}" y1="${(y0-y*M).toFixed(1)}" x2="${(cx-(x+ws)*M).toFixed(1)}" y2="${(y0-y*M).toFixed(1)}" stroke="var(--ink)" stroke-width=".7"/>`;}
+  if(s.n=="Vleuten 2"){const y=2*H/3,x=xf+ws+f*(y+.03),o3=T(.03);o+=both([[x,y-.06],[x+o3,y-.06],[x+o3+f*(H-y+.06),H],[x+f*(H-y+.06),H]]);
+   for(const yy of[.33*H,H]){const x2=xf+ws+f*(yy+.03)+(yy==H?T(.03):0),r=T(.05);o+=`<path d="M${(cx+x2*M).toFixed(1)},${(y0-(yy+r)*M).toFixed(1)} a${(r*M).toFixed(1)},${(r*M).toFixed(1)} 0 0 1 0,${(2*r*M).toFixed(1)}Z M${(cx-x2*M).toFixed(1)},${(y0-(yy+r)*M).toFixed(1)} a${(r*M).toFixed(1)},${(r*M).toFixed(1)} 0 0 0 0,${(2*r*M).toFixed(1)}Z" ${A}/>`;}}
+  const kx=xe-rw,kw=T(.09);const pth=`M${(cx+(kx-.9)*M).toFixed(1)},${(y0-(tk+kw/2)*M).toFixed(1)} L${(cx+(kx-.05)*M).toFixed(1)},${(y0-(tk+kw/2)*M).toFixed(1)} L${(cx+(xf+f*(.85*H+.03)-kw/2)*M).toFixed(1)},${(y0-.85*H*M).toFixed(1)}`;
+  if(st!="H")o+=`<path d="${pth}" fill="none" stroke="var(--ink)" stroke-width="${(kw*M+1.4).toFixed(1)}" stroke-linejoin="round"/><path d="${pth}" fill="none" stroke="var(--panel)" stroke-width="${(kw*M).toFixed(1)}" stroke-linejoin="round"/>`;
+  return o;}
+ return null;}
+
+function svgShip(s,opt={}){const pad=(s.po&&s.po.stuur&&!opt.top)?72:12,L=s.L*PXM,B=s.B*PXM,H=s.H*PXM,onlyTop=opt.top;
+ const st=s.st,dash=st=="H"?' stroke-dasharray="4 3"':"",fill=st=="G"?"var(--oak)":st=="S"?"var(--oak2)":`url(#h${s.id}${onlyTop?"t":""})`;
+ const col=G[s.g][1];
+ const yS=pad+H*1.4+4,yT=onlyTop?pad+B/2:yS+16+B/2,secX=pad+L+28+B/2;
+ const W=onlyTop?L+2*pad:pad+L+28+B+pad+4,Ht=onlyTop?B+2*pad:yT+B/2+40;
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(0)}" height="${Ht.toFixed(0)}" role="img" aria-label="${esc(s.n)} op schaal 1:100"><defs><pattern id="h${s.id}${onlyTop?"t":""}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/></pattern></defs><g fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round" style="color:var(--ink)">`;
+ // bovenaanzicht
+ const N=48,up=[],dn=[];for(let i=0;i<=N;i++){const x=s.L*i/N,h=half(s,x)*B/2;up.push([pad+x*PXM,yT-h]);dn.push([pad+x*PXM,yT+h]);}
+ const poly=[...up,...dn.reverse()].map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+ o+=`<polygon points="${poly}" fill="${fill}"${dash}/>`;
+ if(st!="H"){const fs=Math.max(.5,s.L/60);let fr="";for(let x=fs;x<s.L-fs*.5;x+=fs){const h=half(s,x)*B/2-1.5;if(h>2)fr+=`M${(pad+x*PXM).toFixed(1)},${(yT-h).toFixed(1)}v${(2*h).toFixed(1)}`;}o+=`<path d="${fr}" stroke-width=".5" stroke-opacity=".35"/>`;}
+ o+=`<line x1="${pad}" y1="${yT}" x2="${pad+L}" y2="${yT}" stroke-width=".6" stroke-dasharray="6 2 1 2" stroke-opacity=".5"/>`;
+ if(s.m!=null){const mx=pad+L*(1-s.m),off=s.n=="Utrecht 6"?half(s,s.L*(1-s.m))*B*.22:0;o+=`<circle cx="${mx.toFixed(1)}" cy="${(yT-off).toFixed(1)}" r="3" fill="var(--ink)"/>`;}
+ if(s.r){const rw=Math.min(L*.16,5.5*PXM);o+=`<rect x="${(pad+L*.05).toFixed(1)}" y="${(yT-B*.32).toFixed(1)}" width="${rw.toFixed(1)}" height="${(B*.64).toFixed(1)}" fill="none" stroke-width=".9" stroke-dasharray="2 2"/>`;}
+ // pijl naar de boeg
+ o+=`<path d="M${pad+L+4},${yT}l6,-3v6z" fill="${col}" stroke="none"/>`;
+ const po=s.po||{};
+ if(po.roei){for(let t=po.roei[0];t<=po.roei[1]+1e-9;t+=(po.roei[1]-po.roei[0])/4){const x=pad+L*t,h=half(s,s.L*t)*B/2;o+=`<path d="M${x.toFixed(1)},${(yT-h).toFixed(1)}v-7M${x.toFixed(1)},${(yT+h).toFixed(1)}v7" stroke="var(--ink)" stroke-width="1.6"/>`;}}
+ if(po.zij){const x=pad+L*.03,h=half(s,s.L*.03)*B/2;o+=`<path d="M${(x+12).toFixed(1)},${(yT+h).toFixed(1)}L${(x-6).toFixed(1)},${(yT+h+5).toFixed(1)}" stroke="var(--ink)" stroke-width="2.2"/>`;}
+ if(po.stuur){o+=`<path d="M${pad+8},${yT}L${pad-10},${yT}" stroke="var(--ink)" stroke-width="2.2"/><rect x="${pad-12}" y="${yT-3}" width="8" height="6" fill="var(--ink)"/>`;}
+ if(onlyTop)return o+"</g></svg>";
+ // zijaanzicht
+ const sp=side(s).map(p=>(pad+p[0]*PXM).toFixed(1)+","+(yS-p[1]*PXM).toFixed(1)).join(" ");
+ o+=`<polygon points="${sp}" fill="${fill}"${dash}/>`;
+ if(s.m!=null){const mx=pad+L*(1-s.m);o+=`<rect x="${(mx-2).toFixed(1)}" y="${(yS-5).toFixed(1)}" width="4" height="4" fill="var(--ink)"/>`;}
+ if(s.r){const rw=Math.min(L*.16,5.5*PXM);o+=`<rect x="${(pad+L*.05).toFixed(1)}" y="${(yS-H-.9*PXM).toFixed(1)}" width="${rw.toFixed(1)}" height="${(.9*PXM).toFixed(1)}" fill="${fill}" stroke-width=".9"${dash}/>`;}
+ o+=`<line x1="${pad-6}" y1="${yS}" x2="${pad+L+6}" y2="${yS}" stroke-width=".5" stroke-opacity=".4"/>`;
+ if(po.stuur){const sx=pad+L*.02,sy=yS-H*.95;o+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)}L${(sx-1.6*PXM).toFixed(1)},${(yS+.35*PXM).toFixed(1)}" stroke="var(--ink)" stroke-width="2.2"/><path d="M${(sx-1.05*PXM).toFixed(1)},${(yS-.45*PXM).toFixed(1)}l-${(.7*PXM).toFixed(1)},${(.95*PXM).toFixed(1)}l${(.35*PXM).toFixed(1)},${(.12*PXM).toFixed(1)}l${(.55*PXM).toFixed(1)},-${(.85*PXM).toFixed(1)}z" fill="var(--ink)"/>`;}
+ // dwarsdoorsnede
+ const cs=secSVG(s,secX,yS);
+ if(cs)o+=cs;else{const sc=sect(s,secX,yS);
+ o+=`<path d="${sc.o}" stroke-width="2.4" stroke="${st=="H"?"var(--mute)":"var(--ink)"}"${dash}/>`;
+ if(sc.fr)o+=`<path d="${sc.fr}" stroke-width=".9" stroke-opacity=".6"/>`;}
+ o+=`<line x1="${secX}" y1="${yS-H*1.35}" x2="${secX}" y2="${yS+6}" stroke-width=".5" stroke-dasharray="6 2 1 2" stroke-opacity=".5"/>`;
+ // schaalbalk 5 m
+ const yb=Ht-14;for(let i=0;i<5;i++)o+=`<rect x="${pad+i*PXM}" y="${yb}" width="${PXM}" height="4" fill="${i%2?"var(--bg)":"var(--ink)"}" stroke-width=".6"/>`;
+ o+=`</g><text x="${pad+5*PXM+6}" y="${yb+5}" font-size="13" fill="var(--mute)" font-family="Source Sans 3,sans-serif">5 m</text>`;
+ return o+"</svg>";}
+
+// ---- tijdlijn ----
+const tl=document.getElementById("tl"),ax=document.getElementById("axis"),Y0=0,Y1=1100;
+const lanes=Object.keys(G);
+function drawTL(){const tw=tl.clientWidth;const narrow=tw<600;const trackW=narrow?tw:tw-(9.5*16+12);const ppy=trackW/(Y1-Y0);
+ let h="";for(const g of lanes){const items=D.filter(s=>s.g==g).sort((a,b)=>a.d0-b.d0);const rows=[];const pos=[];
+  for(const s of items){const x0=Math.min(Y1,s.d0)*ppy;const bw=Math.max(8,(Math.min(Y1,s.d1)-Math.min(Y1,s.d0))*ppy);let lw=s.n.length*7+14;let x=x0;if(s.d0>=Y1){x=trackW-60;}
+   const flip=x+bw+lw>trackW;const left=flip?x-lw:x,right=flip?x+bw:x+bw+lw;let r=rows.findIndex(e=>e<left-4);if(r<0){r=rows.length;rows.push(-1e9);}rows[r]=right;pos.push([s,x,bw,r,flip]);}
+  const th=Math.max(1,rows.length)*20;
+  h+=`<div class="lane"><h3>${G[g][0]}<small>${items.length} vondsten</small></h3><div class="track" style="height:${th}px"><div class="gap" style="left:${300*ppy}px;width:${350*ppy}px"></div>`;
+  for(const[s,x,bw,r,flip]of pos){const late=s.d0>=Y1;h+=`<button class="it${s.st=="H"?" h":""}" data-id="${s.id}" title="${esc(s.n+" · "+s.dt)}" style="top:${r*20}px;${flip?`right:${(trackW-x-(late?24:bw)).toFixed(1)}px;flex-direction:row-reverse;`:`left:${x.toFixed(1)}px;`}"><i style="width:${late?24:bw.toFixed(1)}px;background:${G[g][1]}"></i><span>${esc(s.n)}${late?" →":""}</span></button>`;}
+  h+="</div></div>";}
+ tl.innerHTML=h;
+ let a="";for(let y=0;y<=Y1;y+=100){if(narrow&&y%200)continue;a+=`<b style="left:${y*ppy}px">${y}</b>`;}ax.style.marginLeft=narrow?"0":"";ax.innerHTML=a;}
+const roT=new ResizeObserver(drawTL);roT.observe(tl);
+function goTo(id){const g=D.find(s=>s.id==id).g;if(!on[g]){on[g]=true;renderChips();}if(!hyp.checked)hyp.checked=true;if(view!="c"){vC.click();}render();document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"});}
+tl.addEventListener("click",e=>{const b=e.target.closest(".it");if(!b)return;goTo(b.dataset.id);});
+
+// ---- filters ----
+const on={};lanes.forEach(g=>on[g]=true);let view="c";
+const chips=document.getElementById("chips"),hyp=document.getElementById("hyp"),srt=document.getElementById("sort"),list=document.getElementById("list");
+function renderChips(){chips.innerHTML=lanes.map(g=>`<button class="chip" data-g="${g}" aria-pressed="${on[g]}"><i class="dot" style="background:${G[g][1]}"></i>${G[g][0]}</button>`).join("");}
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;on[b.dataset.g]=!on[b.dataset.g];renderChips();render();});
+hyp.addEventListener("change",render);srt.addEventListener("change",render);
+const vC=document.getElementById("vCards"),vS=document.getElementById("vSil");
+vC.onclick=()=>{view="c";vC.setAttribute("aria-pressed","true");vS.setAttribute("aria-pressed","false");render();};
+vS.onclick=()=>{view="s";vS.setAttribute("aria-pressed","true");vC.setAttribute("aria-pressed","false");render();};
+const stl={G:"gemeten",S:"geschat",H:"hypothetisch"};
+function dim(lbl,v,st){return`<span>${lbl} <b>${f(v)} m</b><span class="st ${st}">${stl[st]}</span></span>`;}
+function render(){let xs=D.filter(s=>on[s.g]&&(hyp.checked||s.st!="H"));
+ xs.sort(srt.value=="L"?(a,b)=>b.L-a.L:(a,b)=>a.d0-b.d0||a.d1-b.d1);
+ if(!xs.length){list.innerHTML=`<p class="empty">Geen schepen bij deze filters.</p>`;return;}
+ if(view=="s"){list.className="";list.innerHTML=`<p class="cap" style="margin-bottom:8px">Bovenaanzichten op 1:100, links uitgelijnd op de achtersteven; boeg rechts.</p>`+xs.map(s=>`<div class="sil" style="--gc:${G[s.g][1]}"><a href="#${s.id}" data-id="${s.id}">${esc(s.n)}<small>${esc(s.dt)} · ${f(s.L)} m</small></a><div class="draw">${svgShip(s,{top:1})}</div></div>`).join("");return;}
+ list.className="cards";
+ list.innerHTML=xs.map(s=>`<article class="card" id="${s.id}" style="--gc:${G[s.g][1]}"><div class="ch"><h3>${esc(s.n)}</h3><span class="badge">${G[s.g][0]}</span><span class="when">${esc(s.dt)} · ${esc(s.p)}</span></div>
+ <div class="dims">${dim("Lengte",s.L,s.sL)}${dim("Breedte",s.B,s.sB)}${dim("Boordhoogte",s.H,s.sH)}</div>
+ <div class="draw">${svgShip(s)}</div><p class="cap">Zijaanzicht boven, bovenaanzicht onder, boeg rechts; rechts de dwarsdoorsnede. ${(s.po&&s.po.stuur)?"Links: stuurriem. ":""}${(s.po&&s.po.roei)?"Streepjes langs de boorden: roeiposities. ":""}${(s.po&&s.po.zij)?"Streep achter aan stuurboord: zijroer. ":""}${s.m!=null?(s.n=="Utrecht 6"?"Zwart blokje en stip: uitsparing in spant 15 (functie onzeker). ":"Zwart blokje: mastspoor. "):""}${s.r?"Stippellijn achter: roef of kajuit. ":""}</p>
+ <div class="prop"><b>Voortstuwing</b> ${s.pm.map(([t,a])=>`<span class="pc ${a}">${esc(t)}</span>`).join("")}${s.pv.length?`<ul>${s.pv.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<p class="alt">Geen sporen van mast, riemen of roer bekend; de labels volgen het scheepstype.</p>`}</div>
+ <p class="note">${esc(s.nt)}</p>${s.alt?`<p class="alt">Andere waarden: ${esc(s.alt)}</p>`:""}<div class="bron"><b>Bronnen</b><ul>${s.src.split(",").map(c=>c.trim()).map(c=>`<li><b>${esc(c)}</b> ${esc(SRC[c]||c)}</li>`).join("")}</ul></div></article>`).join("");}
+list.addEventListener("click",e=>{const a=e.target.closest(".sil a");if(!a)return;e.preventDefault();vC.click();document.getElementById(a.dataset.id)?.scrollIntoView({behavior:"smooth"});});
+renderChips();render();
+
+// ---- detailpanelen ----
+{
+const box=document.getElementById("det");
+const O='fill="var(--oak)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"';
+const O2='fill="var(--oak2)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"';
+const MOS='fill="#7d8a3a" stroke="#4f5a20" stroke-width=".8"';
+const HAIR='fill="#9a6a3a" stroke="#5c3b1c" stroke-width=".8"';
+const FE='fill="var(--ink)"';
+const L=(x1,y1,x2,y2,t,tx,ty)=>`<path d="M${x1},${y1} L${x2},${y2}" stroke="var(--mute)" stroke-width=".8" fill="none"/><circle cx="${x1}" cy="${y1}" r="2" fill="var(--mute)"/>`+t.map((l,i)=>`<text x="${tx}" y="${ty+i*15}">${l}</text>`).join("");
+const P=[
+{t:"Romeinse L-kim",s:"Zwammerdam, Woerden 7, De Meern 1. Naar Van Holk 2006, Woerden 7 (RAP 910) en Vlierman 1996 fig. 73A.",v:`
+<polygon points="70,190 70,62 88,62 88,170 150,170 150,190" ${O}/>
+<rect x="150" y="170" width="80" height="20" ${O}/>
+<rect x="52" y="34" width="18" height="78" ${O}/>
+<rect x="66" y="16" width="5" height="26" ${O2}/>
+<rect x="88" y="150" width="142" height="20" ${O2}/>
+<path d="M44,88 L96,88 L96,80" fill="none" stroke="var(--ink)" stroke-width="2.4"/><rect x="42" y="83" width="4" height="10" ${FE}/>
+<path d="M200,148 L200,194 L208,194 L208,188" fill="none" stroke="var(--ink)" stroke-width="2.2"/><rect x="195" y="145" width="10" height="4" ${FE}/>
+<ellipse cx="150" cy="194" rx="7" ry="4" ${MOS}/><path d="M138,192 l6,8 M156,192 l6,8" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M88,190 A60,60 0 0 1 70,150" fill="none" stroke="var(--mute)" stroke-dasharray="2 3"/>
+${L(57,40,240,30,["overnaadse gang,","van buiten gespijkerd"],246,28)}
+${L(92,84,240,78,["omgeslagen spijker"],246,82)}
+${L(78,125,240,116,["L-kimplank: kwart","van een stam"],246,114)}
+${L(160,158,240,156,["legger of spant"],246,160)}
+${L(150,197,240,200,["breeuwsel (lisdodde)","met spijkertjes"],246,198)}`},
+{t:"Kim met verdikking",s:"Deventer II. Moslat binnen over de kier, naar Vlierman 1996, bijlage 11 (fig. 70F); ook bij Vleuten 2 zat de kimmoslat binnen, vastgezet met wigjes tegen de spanten.",v:`
+<polygon points="86,192 86,168 100,168 100,176 220,176 220,192" ${O}/>
+<polygon points="64,200 78,200 44,26 30,28" ${O}/>
+<polygon points="80,170 86,166 86,178 80,180" ${MOS}/>
+<polygon points="74,160 92,156 94,163 76,167" ${O2}/><path d="M78,165 l0,6 M90,161 l0,6 M78,165 L90,161" stroke="var(--ink)" stroke-width="2"/>
+<path d="M58,190 L104,182" stroke="var(--ink)" stroke-width="4"/><circle cx="57" cy="190" r="4.5" ${FE}/><polygon points="104,178 110,181 104,186" ${FE}/>
+<path d="M220,166 L112,166 Q98,166 94,152 L66,60" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linejoin="round"/><path d="M220,166 L112,166 Q98,166 94,152 L66,60" fill="none" stroke="var(--oak2)" stroke-width="13.6" stroke-linejoin="round"/>
+<path d="M160,152 L160,196" stroke="var(--ink)" stroke-width="3"/><polygon points="157,196 163,196 160,203" ${FE}/>
+${L(40,60,240,40,["zijplank, schuin","buitenlangs"],246,38)}
+${L(84,160,240,86,["moslat met","sintelnagels"],246,84)}
+${L(83,174,240,128,["mos in de kier","(1 cm onder, 3,5 boven)"],246,126)}
+${L(66,188,240,170,["pen met kop en ark","(wigje), schuin"],246,168)}
+${L(150,184,240,206,["kimplank met","verdikking"],246,204)}
+${L(82,110,104,104,["kromhout"],108,108)}`},
+{t:"Vlaknaad",s:"Moslat aan de onderkant (buiten), met een sintel (Deventer II, Vlierman 1996 bijlage 11) of met houten prikken (Deventer I, Archeobrief 2015).",v:`
+<text x="20" y="30" fill="var(--mute)">binnenzijde</text>
+<rect x="20" y="50" width="120" height="26" ${O}/><rect x="142" y="50" width="96" height="26" ${O}/><rect x="240" y="50" width="120" height="26" ${O}/>
+<ellipse cx="141" cy="79" rx="7" ry="4" ${MOS}/><rect x="124" y="82" width="34" height="7" ${O2}/>
+<path d="M127,76 L127,92 L155,92 L155,76" fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+<ellipse cx="239" cy="79" rx="7" ry="4" ${MOS}/><circle cx="239" cy="87" r="5" ${O2}/>
+<polygon points="226,76 232,76 229,92" fill="var(--oak2)" stroke="var(--ink)" stroke-width="1"/><polygon points="246,76 252,76 249,92" fill="var(--oak2)" stroke="var(--ink)" stroke-width="1"/>
+<text x="20" y="212" fill="var(--mute)">buitenzijde: onderkant van het vlak</text>
+${L(141,93,90,140,["ijzeren sintelnagel","over de moslat","(Deventer II, Tiel II)"],20,150)}
+${L(249,92,250,140,["houten prikken (wigjes)","in plaats van sintels","(Deventer I en III)"],200,150)}
+${L(146,80,170,112,["mos"],174,118)}`},
+{t:"Utrecht-type",s:"Utrecht 1 en 2, Velsen, Vleuten 1. Naar Van der Tuuk 2011 en Archeobrief 2015. De bronnen zeggen niet aan welke kant de moslatten zaten.",v:`
+<path d="M230,194 Q130,206 78,150" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/><path d="M230,194 Q130,206 78,150" fill="none" stroke="var(--oak)" stroke-width="9.6" stroke-linecap="round"/>
+<polygon points="66,162 80,156 58,84 44,90" ${O}/>
+<polygon points="52,100 66,94 46,22 32,28" ${O}/>
+<path d="M58,154 L86,146 M46,96 L72,88" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M36,62 a10,10 0 0 0 0,20 Z" ${O2}/>
+<ellipse cx="73" cy="153" rx="3" ry="5" transform="rotate(-18 73 153)" ${MOS}/>
+${L(150,198,240,190,["uitgebogen boomstam,","4–6 cm dik"],246,188)}
+${L(54,120,240,120,["overnaadse gangen"],246,124)}
+${L(72,151,240,152,["wilgenhouten pennen"],246,156)}
+${L(30,72,240,70,["halfronde stootrand"],246,74)}
+${L(74,150,118,112,["mos in de naad; moslat met","sintels, kant onbekend"],112,92)}`},
+{t:"Noordse klinknaad",s:"Dorestad, Tiel Tol-Zuid, Vlaardingen, Utrecht 4. Naar Van der Tuuk 2011, Vlierman 1996 en Archeobrief 2015.",v:`
+<polygon points="70,206 88,206 112,96 94,96" ${O}/>
+<polygon points="84,120 102,120 126,10 108,10" ${O}/>
+<path d="M98,112 l-4,8" stroke="none"/>
+<ellipse cx="102" cy="112" rx="4" ry="7" transform="rotate(12 102 112)" ${HAIR}/>
+<path d="M74,104 L132,116" stroke="var(--ink)" stroke-width="3.6"/><circle cx="72" cy="104" r="6" ${FE}/>
+<polygon points="128,106 140,108 136,126 124,124" fill="var(--mute)" stroke="var(--ink)" stroke-width="1"/>
+<rect x="128" y="140" width="40" height="22" transform="rotate(12 148 151)" ${O2}/>
+<path d="M88,170 L170,156" stroke="var(--ink)" stroke-width="4"/><circle cx="173" cy="155" r="7" ${O2}/>
+${L(72,104,240,40,["klinknagel"],246,44)}
+${L(136,112,240,90,["ruitvormig klinkplaatje,","nagel erover geklonken"],246,88)}
+${L(104,116,240,140,["breeuwsel van","dierenhaar"],246,138)}
+${L(176,155,240,186,["spant met pen met","bolle kop (Noordse pen)"],246,184)}`},
+{t:"Vleuten 2: mengvorm",h:250,s:"Afdichting zoals beschreven in RAM Vleuten 2 (2011), p. 16 en 28: buiten mos onder de berghouten, binnen mos met moslatten en wigjes tegen de spanten. Geen ijzer.",v:`
+<rect x="92" y="200" width="160" height="6" ${O}/><polygon points="86,206 86,190 94,190 94,200 100,200 100,206" ${O}/>
+<path d="M226,192 L112,192 Q98,192 95,180" fill="none" stroke="var(--ink)" stroke-width="15" stroke-linejoin="round"/><path d="M226,192 L112,192 Q98,192 95,180" fill="none" stroke="var(--oak2)" stroke-width="12.6" stroke-linejoin="round"/>
+<g transform="translate(76,208) rotate(-18)">
+<rect x="0" y="-54" width="7" height="54" ${O}/>
+<rect x="0" y="-108" width="7" height="54" ${O}/>
+<rect x="-5" y="-153" width="5" height="69" ${O}/>
+<path d="M-1,-64 Q-9,-64 -9,-54 Q-9,-44 -1,-44 Z" ${MOS}/><path d="M-3,-64 Q-14,-64 -14,-54 Q-14,-44 -3,-44 Z" ${O2}/>
+<path d="M-6,-165 Q-20,-165 -20,-153 Q-20,-141 -6,-141 Z" ${MOS}/><path d="M-8,-165 Q-22,-165 -22,-153 Q-22,-141 -8,-141 Z" ${O2}/>
+<rect x="8" y="-104" width="13" height="96" ${O2}/>
+<ellipse cx="3" cy="-111" rx="3" ry="2.4" ${MOS}/><circle cx="4" cy="-115" r="3.6" ${O2}/><polygon points="8,-118 12,-104 8,-104" fill="var(--oak)" stroke="var(--ink)" stroke-width=".8"/>
+<rect x="7" y="-12" width="6" height="12" ${MOS}/>
+</g>
+<rect x="84" y="182" width="16" height="5" transform="rotate(-18 92 184)" ${O2}/><polygon points="100,180 104,189 98,189" fill="var(--oak)" stroke="var(--ink)" stroke-width=".8"/>
+<path d="M170,184 L170,206" stroke="var(--ink)" stroke-width="3"/><circle cx="170" cy="183" r="3.6" ${O2}/>
+${L(36,90,234,20,["3e gang overnaads, buiten"],238,24)}
+${L(22,60,234,42,["berghout bovenop,","mos eronder"],238,46)}
+${L(50,92,234,78,["binnen: mos, twijg als","moslat, wigje tegen spant"],238,82)}
+${L(56,150,234,114,["berghout over naad,","dik mos eronder"],238,118)}
+${L(72,170,234,150,["2 gladboordige gangen"],238,154)}
+${L(170,180,234,172,["pen met bolle kop"],238,176)}
+${L(94,180,234,196,["kim: mos, brede moslat,","wigje tegen spant"],238,200)}
+${L(140,203,234,232,["kimplank, rand 5–6,5 cm"],238,236)}`}
+];
+if(box)box.innerHTML=P.map(p=>`<figure><svg viewBox="0 0 380 ${p.h||220}" role="img" aria-label="${p.t}">${p.v}</svg><figcaption><b>${p.t}</b><small>${p.s}</small></figcaption></figure>`).join("");
+}
+
+// ---- stamboom ----
+{
+const tree=document.getElementById("tree");
+const W=176,Hn=270;
+const oak='fill="var(--oak)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"';
+const faint='fill="none" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3"';
+const GL={
+dug:`<circle cx="85" cy="36" r="36" ${faint}/><path d="M49,36 A36,36 0 0 0 121,36 L113,36 A28,28 0 0 1 57,36 Z" ${oak}/>`,
+opb:`<path d="M51,40 A34,34 0 0 0 119,40 L111,40 A26,26 0 0 1 59,40 Z" ${oak}/><rect x="45" y="8" width="7" height="38" ${oak}/><rect x="118" y="8" width="7" height="38" ${oak}/>`,
+spl:`<circle cx="85" cy="40" r="34" ${faint}/><path d="M28,14 L28,56 Q28,70 44,70 L58,70 L58,62 L44,62 Q36,62 36,54 L36,14 Z" ${oak}/><path d="M142,14 L142,56 Q142,70 126,70 L112,70 L112,62 L126,62 Q134,62 134,54 L134,14 Z" ${oak}/><rect x="58" y="62" width="54" height="8" ${oak}/><path d="M76,62v8M94,62v8" stroke="var(--ink)" stroke-width="1"/>`,
+lk:`<rect x="44" y="63" width="82" height="7" ${oak}/><path d="M64,63v7M85,63v7M106,63v7" stroke="var(--ink)" stroke-width="1"/><path d="M26,70 L26,30 L33,30 L33,63 L44,63 L44,70 Z" ${oak}/><path d="M144,70 L144,30 L137,30 L137,63 L126,63 L126,70 Z" ${oak}/><rect x="20" y="8" width="7" height="28" ${oak}/><rect x="143" y="8" width="7" height="28" ${oak}/><path d="M35,60 L135,60 L135,34" fill="none" stroke="var(--ink)" stroke-width="1" stroke-opacity=".6"/>`,
+vd:`<rect x="44" y="63" width="82" height="7" ${oak}/><path d="M62,63v7M85,63v7M108,63v7" stroke="var(--ink)" stroke-width="1"/><path d="M27,70 L27,57 L33,57 L33,63 L44,63 L44,70 Z" ${oak}/><path d="M143,70 L143,57 L137,57 L137,63 L126,63 L126,70 Z" ${oak}/><path d="M21,74 L27,74 L12,8 L6,9 Z" ${oak}/><path d="M149,74 L143,74 L158,8 L164,9 Z" ${oak}/><path d="M36,60 L132,60 L150,22" fill="none" stroke="var(--ink)" stroke-width="1" stroke-opacity=".6"/>`,
+kl:`<rect x="28" y="63" width="114" height="7" ${oak}/><path d="M51,63v7M74,63v7M96,63v7M119,63v7" stroke="var(--ink)" stroke-width="1"/><rect x="29" y="58" width="6" height="5" ${oak}/><rect x="135" y="58" width="6" height="5" ${oak}/><path d="M22,74 L28,74 L14,8 L8,9 Z" ${oak}/><path d="M148,74 L142,74 L156,8 L162,9 Z" ${oak}/>`,
+utr:`<path d="M38,38 Q85,82 132,38" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M38,38 Q85,82 132,38" fill="none" stroke="var(--oak)" stroke-width="4.4" stroke-linecap="round"/><path d="M40,40 L30,20 L36,18 L45,36 Z M31,22 L24,4 L30,3 L36,19 Z" ${oak}/><path d="M130,40 L140,20 L134,18 L125,36 Z M139,22 L146,4 L140,3 L134,19 Z" ${oak}/><circle cx="31" cy="21" r="4" ${oak}/><circle cx="139" cy="21" r="4" ${oak}/>`,
+hulk:`<path d="M24,6 L28,28 L34,27 Z M28,28 L38,52 L45,49 Z M38,52 L60,68 L64,62 Z M60,68 L110,68 L106,62 L64,62 Z M110,68 L132,52 L125,49 Z M132,52 L142,28 L136,27 Z M142,28 L146,6 L140,6 Z" ${oak}/>`,
+kiel:`<path d="M30,8 Q36,46 79,64 L79,74 L91,74 L91,64 Q134,46 140,8 L132,8 Q126,40 85,58 Q44,40 38,8 Z" ${oak}/><path d="M36,22l6,0M44,40l6,-2M60,54l6,-2M128,22l6,0M120,40l6,-2M104,54l6,-2" stroke="var(--ink)" stroke-width="1"/><g fill="var(--ink)"><circle cx="40" cy="26" r="1.6"/><circle cx="50" cy="42" r="1.6"/><circle cx="66" cy="55" r="1.6"/><circle cx="130" cy="26" r="1.6"/><circle cx="120" cy="42" r="1.6"/><circle cx="104" cy="55" r="1.6"/></g>`,
+kog:`<rect x="38" y="63" width="94" height="7" ${oak}/><path d="M57,63v7M76,63v7M94,63v7M113,63v7" stroke="var(--ink)" stroke-width="1"/><path d="M38,70 L34,48 L40,47 L44,64 Z M35,50 L31,28 L37,27 L41,48 Z M32,30 L28,8 L34,7 L38,28 Z" ${oak}/><path d="M132,70 L136,48 L130,47 L126,64 Z M135,50 L139,28 L133,27 L129,48 Z M138,30 L142,8 L136,7 L132,28 Z" ${oak}/>`
+};
+const N=[
+{k:"n1",x:20,y:340,g:"dug",t:["Boomstamkano"],d:"prehistorie – 13e eeuw",ex:[["Zwammerdam 1, 5","s16"],["Kuinre","s32"],["Rotte, Rotterdam","s35"],["Oegstgeest NR I","s33"]],ev:"één uitgeholde stam"},
+{k:"n2",x:224,y:340,g:"opb",t:["Opgeboeide","boomstamboot"],d:"Romeins – 12e eeuw",ex:[["Zwammerdam 3","s17"],["Oegstgeest NR II","s34"]],ev:"stam + plank op de rand"},
+{k:"n3",x:428,y:340,g:"spl",t:["Gespleten stam,","planken ertussen"],d:"late 10e – 20e eeuw",ex:[["Krefeld, late 10e eeuw"],["Meinerswijk, 13e eeuw"],["Adour (FR), 20e eeuw (VL)"]],ev:"geen vroeg voorbeeld"},
+{k:"n4",x:632,y:340,g:"lk",t:["L-vormige","kimbalk"],d:"±15 v.Chr. – ±300",ex:[["Zwammerdam 4","s2"],["Woerden 7","s8"],["Pommerœul 1","s6"],["Vreta (Zweden), 8e eeuw"]],ev:"kwart van een stam (VH)"},
+{k:"n5",x:836,y:340,g:"vd",t:["Kimplank met","verdikking"],d:"8e – 13e eeuw",ex:[["Domburg Duinburcht","s20"],["Vleuten 2","s26"],["Deventer I","s27"],["Utrecht 3","s30"]],ev:"hoek lager, valt uit (VL)"},
+{k:"n6",x:1040,y:340,g:"kl",t:["Losse kimlat"],d:"15e – 16e eeuw",ex:[["Krabbendijke (VL)"],["Flevoland B 55 (VL)"]],ev:"kim geheel uit planken"},
+{k:"u",x:428,y:20,g:"utr",t:["Uitgebogen stam","(Utrecht-type)"],d:"8e – 12e eeuw",ex:[["Vleuten 1","s36"],["Zeewolde PZ49","s37"],["Utrecht 1","s40"],["Velsen","s42"]],ev:"hele stam blijft de bodem"},
+{k:"h",x:836,y:20,g:"hulk",t:["Hulk"],d:"naam vanaf de 11e eeuw",ex:[["geen resten herkend (AB)"],["munten Dorestad (9e eeuw)"],["(protohulk: T1)"]],ev:"geheel uit planken"},
+{k:"k",x:224,y:670,g:"kiel",t:["Overnaads","geklonken kielschip"],d:"±320 – 11e eeuw",ex:[["Solleveld","s44"],["Dorestad","s45"],["Tiel Tol-Zuid","s50"],["Vlaardingen","s48"]],ev:"aparte, Noordse traditie"},
+{k:"c",x:1040,y:670,g:"kog",t:["Kogge"],d:"vroegste ±1145 (Kollerup)",ex:[["cogsculd, Almere (10e e.)"],["Cokingi, Friezen (9e e.)"]],ev:"mengvorm (AB)"}
+];
+const st={s:"",d:' stroke-dasharray="7 4"',o:' stroke-dasharray="0.1 6" stroke-linecap="round" stroke-width="2.6"'};
+const E=[
+["M196,475 L222,475","s"],["M400,475 L426,475","o"],["M604,475 L630,475","d"],["M808,475 L834,475","d"],["M1012,475 L1038,475","s"],
+["M312,340 C312,312 516,318 516,292","s","hele stam uitgebogen",410,318],
+["M604,155 L834,155","d","Van de Moortel; omstreden",719,143],
+["M924,610 C924,645 1128,635 1128,668","d","karveelbodem",1030,634],
+["M400,805 L1038,805","d","overnaadse zijden",719,793]
+];
+const sp=(t)=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let o=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>`;
+o+=`<text class="el" x="20" y="330">Hoofdlijn: platbodem uit de boomstam</text>`;
+for(const e of E){o+=`<path d="${e[0]}" fill="none" stroke="var(--ink)" stroke-width="2"${st[e[1]]} marker-end="url(#ah)"/>`;if(e[2])o+=`<text class="el" x="${e[3]}" y="${e[4]}" text-anchor="middle">${sp(e[2])}</text>`;}
+for(const n of N){const gap=n.k=="n3";o+=`<g transform="translate(${n.x},${n.y})"><rect width="${W}" height="${Hn}" rx="8" fill="var(--panel)" stroke="var(--rule)" stroke-width="1.2"${gap?' stroke-dasharray="5 4"':""}/><g transform="translate(3,6)">${GL[n.g]}</g>`;
+ let y=104;for(const l of n.t){o+=`<text class="tt" x="12" y="${y}">${sp(l)}</text>`;y+=20;}
+ o+=`<text class="dt" x="12" y="${y+2}">${sp(n.d)}</text>`;y+=24;
+ for(const [t,id] of n.ex){o+=`<text class="ex" x="12" y="${y}"${id?` data-id="${id}"`:""}>${sp(t)}</text>`;y+=18;}
+ o+=`<text class="ev" x="12" y="${Hn-12}">${sp(n.ev)}</text></g>`;}
+o+=`<text class="el" x="20" y="660">Noordse lijn</text><text class="el" x="20" y="14">Zijtak: de stam blijft heel</text>`;
+tree.innerHTML=o;
+tree.addEventListener("click",ev=>{const t=ev.target.closest("[data-id]");if(!t)return;goTo(t.dataset.id);});
+}
+}
+</script>
+</body>
+</html>
